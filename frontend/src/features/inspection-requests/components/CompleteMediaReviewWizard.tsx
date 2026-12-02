@@ -171,7 +171,7 @@ export interface CompleteMediaReviewWizardProps {
     exteriorVideo: UploadedFileItem | null;
     interiorPhotos: UploadedFileItem[];
     interiorVideo: UploadedFileItem | null;
-    checklistItems: Record<string, UploadedFileItem | null>;
+    checklistItems: Record<string, UploadedFileItem[]>;
   }) => void;
 }
 
@@ -277,11 +277,11 @@ export function CompleteMediaReviewWizard({
   }, [photoChecklist]);
 
   const [checklistFiles, setChecklistFiles] = useState<
-    Record<string, UploadedFileItem | null>
+    Record<string, UploadedFileItem[]>
   >(() => {
-    const initial: Record<string, UploadedFileItem | null> = {};
+    const initial: Record<string, UploadedFileItem[]> = {};
     CHECKLIST_ITEMS.forEach((item) => {
-      initial[item.id] = null;
+      initial[item.id] = [];
     });
     return initial;
   });
@@ -581,9 +581,9 @@ export function CompleteMediaReviewWizard({
       };
     });
 
-    // 5. Checklist Items (Exact checklistItemCode matching)
+    // 5. Checklist Items (Exact checklistItemCode matching, supports multiple photos per item)
     setChecklistFiles((prev) => {
-      const updated = { ...prev };
+      const updated: Record<string, UploadedFileItem[]> = { ...prev };
       let changed = false;
 
       const remoteChecklistMedia = existingMedia.filter(
@@ -595,12 +595,12 @@ export function CompleteMediaReviewWizard({
       for (const m of remoteChecklistMedia) {
         if (!m.checklistItemCode) continue;
         const slotKey = m.checklistItemCode;
-        if (
-          slotKey in updated &&
-          (!updated[slotKey] || updated[slotKey]?.isRemote)
-        ) {
-          if (updated[slotKey]?.mediaId === m.id) continue;
-          updated[slotKey] = {
+        const currentList = updated[slotKey] ?? [];
+        if (currentList.some((item) => item.mediaId === m.id)) continue;
+
+        updated[slotKey] = [
+          ...currentList,
+          {
             id: `remote_chk_${m.id}`,
             previewUrl: getMediaFileUrl(m.id),
             name: m.fileName,
@@ -611,9 +611,9 @@ export function CompleteMediaReviewWizard({
             uploadedAt: new Date(m.createdAt),
             mediaId: m.id,
             isRemote: true,
-          };
-          changed = true;
-        }
+          },
+        ];
+        changed = true;
       }
 
       return changed ? updated : prev;
@@ -665,22 +665,31 @@ export function CompleteMediaReviewWizard({
 
   const checklistStagedCount = useMemo(
     () =>
-      Object.values(checklistFiles).filter(
-        (c) => c && (c.status === 'staged' || c.status === 'error') && c.file,
-      ).length,
+      Object.values(checklistFiles)
+        .flat()
+        .filter((c) => (c.status === 'staged' || c.status === 'error') && c.file)
+        .length,
     [checklistFiles],
   );
   const checklistUploadedCount = useMemo(
     () =>
-      Object.values(checklistFiles).filter((c) => c?.status === 'completed')
-        .length,
+      Object.values(checklistFiles)
+        .flat()
+        .filter((c) => c.status === 'completed').length,
     [checklistFiles],
+  );
+  const checklistDocumentedItemsCount = useMemo(
+    () =>
+      activeChecklistItems.filter((item) =>
+        (checklistFiles[item.id] ?? []).some((c) => c.status === 'completed'),
+      ).length,
+    [activeChecklistItems, checklistFiles],
   );
 
   const isAllChecklistCompleted = useMemo(() => {
     if (activeChecklistItems.length === 0) return false;
-    return activeChecklistItems.every(
-      (item) => checklistFiles[item.id]?.status === 'completed',
+    return activeChecklistItems.every((item) =>
+      (checklistFiles[item.id] ?? []).some((c) => c.status === 'completed'),
     );
   }, [activeChecklistItems, checklistFiles]);
 
@@ -1487,29 +1496,25 @@ export function CompleteMediaReviewWizard({
   const [isUploadingChecklist, setIsUploadingChecklist] = useState(false);
 
   const handleChecklistDrop = useCallback(
-    (itemId: string, files: File[]) => {
-      const file = files[0];
-      if (!file) return;
+    (itemId: string, acceptedFiles: File[]) => {
+      if (acceptedFiles.length === 0) return;
+      setValidationError(null);
 
-      if (!file.type.startsWith('image/') && !file.type.startsWith('video/')) {
-        setValidationError('File must be an image or video.');
-        return;
-      }
-      if (file.size > 25 * 1024 * 1024 && file.type.startsWith('image/')) {
-        setValidationError('Checklist photo exceeds 25 MB limit.');
-        return;
-      }
-
-      if (
-        checklistFiles[itemId] &&
-        (!checklistFiles[itemId]!.isRemote ||
-          checklistFiles[itemId]!.previewUrl.startsWith('blob:'))
-      ) {
-        revokeBlobUrl(checklistFiles[itemId]!.previewUrl);
+      const validFiles: File[] = [];
+      for (const file of acceptedFiles) {
+        if (!file.type.startsWith('image/')) {
+          setValidationError(`File "${file.name}" must be an image.`);
+          return;
+        }
+        if (file.size > 25 * 1024 * 1024) {
+          setValidationError(`Checklist photo "${file.name}" exceeds 25 MB limit.`);
+          return;
+        }
+        validFiles.push(file);
       }
 
-      const item: UploadedFileItem = {
-        id: `chk_${itemId}_${Date.now()}`,
+      const newItems: UploadedFileItem[] = validFiles.map((file) => ({
+        id: `chk_${itemId}_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
         file,
         previewUrl: registerBlobUrl(URL.createObjectURL(file)),
         name: file.name,
@@ -1518,132 +1523,171 @@ export function CompleteMediaReviewWizard({
         progress: 0,
         status: 'staged',
         uploadedAt: new Date(),
-      };
+      }));
 
-      setChecklistFiles((prev) => ({ ...prev, [itemId]: item }));
+      setChecklistFiles((prev) => ({
+        ...prev,
+        [itemId]: [...(prev[itemId] ?? []), ...newItems],
+      }));
     },
-    [checklistFiles, registerBlobUrl, revokeBlobUrl],
+    [registerBlobUrl],
   );
 
   const uploadStagedChecklistItems = useCallback(async (): Promise<boolean> => {
-    const stagedEntries = Object.entries(checklistFiles).filter(
-      ([_, item]) =>
-        item &&
-        (item.status === 'staged' || item.status === 'error') &&
-        item.file,
-    );
-    if (stagedEntries.length === 0) return true;
+    const stagedByItem = Object.entries(checklistFiles)
+      .map(([itemId, items]) => ({
+        itemId,
+        staged: (items ?? []).filter(
+          (item) =>
+            (item.status === 'staged' || item.status === 'error') && item.file,
+        ),
+        completedCount: (items ?? []).filter(
+          (item) => item.status === 'completed',
+        ).length,
+      }))
+      .filter((entry) => entry.staged.length > 0);
+
+    if (stagedByItem.length === 0) return true;
 
     setIsUploadingChecklist(true);
     let allOk = true;
+    const MAX_CHECKLIST_BATCH_SIZE = 36;
 
-    for (const [itemId, item] of stagedEntries) {
-      if (!item || !item.file) continue;
+    for (const { itemId, staged, completedCount } of stagedByItem) {
+      let nextSortOrder = completedCount;
 
-      const abortController = new AbortController();
-      abortControllersRef.current.set(item.id, abortController);
+      for (let offset = 0; offset < staged.length; offset += MAX_CHECKLIST_BATCH_SIZE) {
+        const chunk = staged.slice(offset, offset + MAX_CHECKLIST_BATCH_SIZE);
+        const chunkIds = new Set(chunk.map((c) => c.id));
+        const abortController = new AbortController();
+        chunk.forEach((c) => abortControllersRef.current.set(c.id, abortController));
 
-      setChecklistFiles((prev) => {
-        const cur = prev[itemId];
-        if (!cur) return prev;
-        return {
+        setChecklistFiles((prev) => ({
           ...prev,
-          [itemId]: {
-            ...cur,
-            status: 'uploading',
-            progress: 15,
-            errorMessage: undefined,
-          },
-        };
-      });
+          [itemId]: (prev[itemId] ?? []).map((cur) =>
+            chunkIds.has(cur.id)
+              ? {
+                  ...cur,
+                  status: 'uploading',
+                  progress: 10,
+                  errorMessage: undefined,
+                }
+              : cur,
+          ),
+        }));
 
-      try {
-        const res = await singleImageUploader.mutateAsync({
-          file: item.file,
-          categoryId: 'CHECKLIST',
-          checklistItemCode: itemId,
-          signal: abortController.signal,
-          onProgress: (pct) => {
-            setChecklistFiles((prev) => {
-              const cur = prev[itemId];
-              if (!cur) return prev;
-              return { ...prev, [itemId]: { ...cur, progress: pct } };
-            });
-          },
-        });
+        try {
+          const res = await batchUploader.mutateAsync({
+            files: chunk.map((c) => c.file!),
+            categoryId: 'CHECKLIST',
+            checklistItemCode: itemId,
+            sortOrder: nextSortOrder,
+            signal: abortController.signal,
+            onProgress: (pct) => {
+              const capped = Math.min(pct, 90);
+              setChecklistFiles((prev) => ({
+                ...prev,
+                [itemId]: (prev[itemId] ?? []).map((cur) =>
+                  chunkIds.has(cur.id) ? { ...cur, progress: capped } : cur,
+                ),
+              }));
+            },
+          });
 
-        if (
-          item.previewUrl &&
-          (!item.isRemote || item.previewUrl.startsWith('blob:'))
-        ) {
-          revokeBlobUrl(item.previewUrl);
+          setChecklistFiles((prev) => ({
+            ...prev,
+            [itemId]: (prev[itemId] ?? []).map((cur) => {
+              const matchIndex = chunk.findIndex((c) => c.id === cur.id);
+              if (matchIndex === -1) return cur;
+
+              const resItem = res.results?.[matchIndex];
+              if (!resItem) {
+                return { ...cur, progress: 100, status: 'completed' };
+              }
+
+              if (resItem.status === 'UPLOADED') {
+                if (
+                  cur.previewUrl &&
+                  (!cur.isRemote || cur.previewUrl.startsWith('blob:'))
+                ) {
+                  revokeBlobUrl(cur.previewUrl);
+                }
+                return {
+                  ...cur,
+                  status: 'completed',
+                  progress: 100,
+                  mediaId: resItem.id,
+                  previewUrl: getMediaFileUrl(resItem.id),
+                  file: undefined,
+                  isRemote: true,
+                };
+              }
+
+              allOk = false;
+              return {
+                ...cur,
+                status: 'error',
+                errorCode: (resItem as any).errorCode,
+                errorMessage:
+                  (resItem as any).errorMessage ||
+                  'Checklist photo upload failed',
+                retryable: (resItem as any).retryable ?? true,
+              };
+            }),
+          }));
+        } catch (err: any) {
+          allOk = false;
+          const msg =
+            err?.response?.data?.message ||
+            err?.message ||
+            'Checklist photo upload failed';
+          setChecklistFiles((prev) => ({
+            ...prev,
+            [itemId]: (prev[itemId] ?? []).map((cur) =>
+              chunkIds.has(cur.id)
+                ? {
+                    ...cur,
+                    status: 'error',
+                    errorMessage: msg,
+                    retryable: true,
+                  }
+                : cur,
+            ),
+          }));
+        } finally {
+          chunk.forEach((c) => abortControllersRef.current.delete(c.id));
         }
 
-        setChecklistFiles((prev) => {
-          const cur = prev[itemId];
-          if (!cur) return prev;
-          return {
-            ...prev,
-            [itemId]: {
-              ...cur,
-              status: 'completed',
-              progress: 100,
-              mediaId: res.id,
-              previewUrl: getMediaFileUrl(res.id),
-              file: undefined,
-              isRemote: true,
-            },
-          };
-        });
-      } catch (err: any) {
-        allOk = false;
-        const msg =
-          err?.response?.data?.message ||
-          err?.message ||
-          'Checklist photo upload failed';
-        setChecklistFiles((prev) => {
-          const cur = prev[itemId];
-          if (!cur) return prev;
-          return {
-            ...prev,
-            [itemId]: {
-              ...cur,
-              status: 'error',
-              errorMessage: msg,
-              retryable: true,
-            },
-          };
-        });
-      } finally {
-        abortControllersRef.current.delete(item.id);
+        nextSortOrder += chunk.length;
       }
     }
 
     setIsUploadingChecklist(false);
     return allOk;
-  }, [checklistFiles, revokeBlobUrl, singleImageUploader]);
+  }, [batchUploader, checklistFiles, revokeBlobUrl]);
 
   const retryChecklistItem = useCallback(
-    async (itemId: string) => {
-      const item = checklistFiles[itemId];
+    async (itemId: string, fileId: string) => {
+      const list = checklistFiles[itemId] ?? [];
+      const item = list.find((f) => f.id === fileId);
       if (!item || !item.file) return;
 
       const abortController = new AbortController();
       abortControllersRef.current.set(item.id, abortController);
 
-      setChecklistFiles((prev) => {
-        const cur = prev[itemId];
-        if (!cur) return prev;
-        return {
-          ...prev,
-          [itemId]: {
-            ...cur,
-            status: 'uploading',
-            progress: 10,
-            errorMessage: undefined,
-          },
-        };
-      });
+      setChecklistFiles((prev) => ({
+        ...prev,
+        [itemId]: (prev[itemId] ?? []).map((cur) =>
+          cur.id === fileId
+            ? {
+                ...cur,
+                status: 'uploading',
+                progress: 10,
+                errorMessage: undefined,
+              }
+            : cur,
+        ),
+      }));
 
       try {
         const res = await singleImageUploader.mutateAsync({
@@ -1652,11 +1696,12 @@ export function CompleteMediaReviewWizard({
           checklistItemCode: itemId,
           signal: abortController.signal,
           onProgress: (pct) => {
-            setChecklistFiles((prev) => {
-              const cur = prev[itemId];
-              if (!cur) return prev;
-              return { ...prev, [itemId]: { ...cur, progress: pct } };
-            });
+            setChecklistFiles((prev) => ({
+              ...prev,
+              [itemId]: (prev[itemId] ?? []).map((cur) =>
+                cur.id === fileId ? { ...cur, progress: pct } : cur,
+              ),
+            }));
           },
         });
 
@@ -1667,40 +1712,40 @@ export function CompleteMediaReviewWizard({
           revokeBlobUrl(item.previewUrl);
         }
 
-        setChecklistFiles((prev) => {
-          const cur = prev[itemId];
-          if (!cur) return prev;
-          return {
-            ...prev,
-            [itemId]: {
-              ...cur,
-              status: 'completed',
-              progress: 100,
-              mediaId: res.id,
-              previewUrl: getMediaFileUrl(res.id),
-              file: undefined,
-              isRemote: true,
-            },
-          };
-        });
+        setChecklistFiles((prev) => ({
+          ...prev,
+          [itemId]: (prev[itemId] ?? []).map((cur) =>
+            cur.id === fileId
+              ? {
+                  ...cur,
+                  status: 'completed',
+                  progress: 100,
+                  mediaId: res.id,
+                  previewUrl: getMediaFileUrl(res.id),
+                  file: undefined,
+                  isRemote: true,
+                }
+              : cur,
+          ),
+        }));
       } catch (err: any) {
         const msg =
           err?.response?.data?.message ||
           err?.message ||
           'Checklist retry failed';
-        setChecklistFiles((prev) => {
-          const cur = prev[itemId];
-          if (!cur) return prev;
-          return {
-            ...prev,
-            [itemId]: {
-              ...cur,
-              status: 'error',
-              errorMessage: msg,
-              retryable: true,
-            },
-          };
-        });
+        setChecklistFiles((prev) => ({
+          ...prev,
+          [itemId]: (prev[itemId] ?? []).map((cur) =>
+            cur.id === fileId
+              ? {
+                  ...cur,
+                  status: 'error',
+                  errorMessage: msg,
+                  retryable: true,
+                }
+              : cur,
+          ),
+        }));
       } finally {
         abortControllersRef.current.delete(item.id);
       }
@@ -1709,8 +1754,8 @@ export function CompleteMediaReviewWizard({
   );
 
   const removeChecklistItem = useCallback(
-    (itemId: string) => {
-      const target = checklistFiles[itemId];
+    (itemId: string, fileId: string) => {
+      const target = (checklistFiles[itemId] ?? []).find((f) => f.id === fileId);
       if (target) {
         if (target.status === 'uploading') {
           abortControllersRef.current.get(target.id)?.abort();
@@ -1720,7 +1765,10 @@ export function CompleteMediaReviewWizard({
           revokeBlobUrl(target.previewUrl);
         }
       }
-      setChecklistFiles((prev) => ({ ...prev, [itemId]: null }));
+      setChecklistFiles((prev) => ({
+        ...prev,
+        [itemId]: (prev[itemId] ?? []).filter((f) => f.id !== fileId),
+      }));
     },
     [checklistFiles, revokeBlobUrl],
   );
@@ -1807,9 +1855,9 @@ export function CompleteMediaReviewWizard({
     setValidationError(null);
 
     // 1. Upload any staged checklist photos before final submission
-    const hasStagedChecklist = Object.values(checklistFiles).some(
-      (c) => c && (c.status === 'staged' || c.status === 'error') && c.file,
-    );
+    const hasStagedChecklist = Object.values(checklistFiles)
+      .flat()
+      .some((c) => (c.status === 'staged' || c.status === 'error') && c.file);
     if (hasStagedChecklist) {
       const checklistOk = await uploadStagedChecklistItems();
       if (!checklistOk) {
@@ -1871,7 +1919,9 @@ export function CompleteMediaReviewWizard({
       exteriorPhotos.some((p) => p.status === 'uploading') ||
       interiorPhotos.some((p) => p.status === 'uploading') ||
       (interiorVideo && interiorVideo.status === 'uploading') ||
-      Object.values(checklistFiles).some((c) => c?.status === 'uploading');
+      Object.values(checklistFiles)
+        .flat()
+        .some((c) => c.status === 'uploading');
 
     if (isUploadingAny) {
       setValidationError(
@@ -1937,9 +1987,9 @@ export function CompleteMediaReviewWizard({
     setInteriorPhotos([]);
     setInteriorVideo(null);
     setChecklistFiles(() => {
-      const initial: Record<string, UploadedFileItem | null> = {};
+      const initial: Record<string, UploadedFileItem[]> = {};
       CHECKLIST_ITEMS.forEach((item) => {
-        initial[item.id] = null;
+        initial[item.id] = [];
       });
       return initial;
     });
@@ -2421,25 +2471,25 @@ export function CompleteMediaReviewWizard({
                       Step 3: Specific Checklist Item Dropzones
                     </h3>
                     <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
-                      Drop a single dedicated inspection image next to each
+                      Drop one or more dedicated inspection photos next to each
                       specific compliance component.
                     </p>
                   </div>
                   <div className="inline-flex items-center gap-2 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/50 px-3 py-1.5 text-xs font-semibold text-neutral-700 dark:text-neutral-300">
                     <span className="font-mono text-emerald-600 dark:text-emerald-400 font-bold">
-                      {checklistUploadedCount} / {activeChecklistItems.length}
+                      {checklistDocumentedItemsCount} / {activeChecklistItems.length}
                     </span>
                     <span>Items Documented</span>
                   </div>
                 </div>
 
                 {/* Mandatory Checklist Requirement Warning Banner */}
-                {checklistUploadedCount < activeChecklistItems.length ? (
+                {checklistDocumentedItemsCount < activeChecklistItems.length ? (
                   <div className="flex items-start gap-3 rounded-xl border border-blue-500/30 bg-blue-500/10 p-3.5 text-xs text-blue-900 dark:text-blue-200">
                     <Info className="size-4 shrink-0 text-blue-600 dark:text-blue-400 mt-0.5" />
                     <div>
                       <span className="font-semibold">Checklist Photos (Optional):</span>{' '}
-                      You can upload photos for any of the {activeChecklistItems.length} checklist items ({checklistUploadedCount} uploaded).
+                      You can upload multiple photos for any of the {activeChecklistItems.length} checklist items ({checklistDocumentedItemsCount} documented, {checklistUploadedCount} photos uploaded).
                       You can upload partial checklist items or proceed without uploading all of them.
                     </div>
                   </div>
@@ -2447,7 +2497,7 @@ export function CompleteMediaReviewWizard({
                   <div className="flex items-center gap-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-800 dark:text-emerald-300">
                     <CheckCircle2 className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
                     <span>
-                      All {activeChecklistItems.length} checklist items are documented and verified. You may now complete and submit the review.
+                      All {activeChecklistItems.length} checklist items are documented and verified ({checklistUploadedCount} photos). You may now complete and submit the review.
                     </span>
                   </div>
                 )}
@@ -2455,73 +2505,100 @@ export function CompleteMediaReviewWizard({
                 {/* Checklist rows */}
                 <div className="space-y-3">
                   {activeChecklistItems.map((item) => {
-                    const uploaded = checklistFiles[item.id];
+                    const itemFiles = checklistFiles[item.id] ?? [];
+                    const completedFiles = itemFiles.filter(
+                      (f) => f.status === 'completed',
+                    );
+                    const hasAnyFiles = itemFiles.length > 0;
+                    const hasCompleted = completedFiles.length > 0;
                     const ItemIcon = item.icon;
 
                     return (
                       <div
                         key={item.id}
                         className={cn(
-                          'flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 rounded-2xl border p-4 transition-all duration-200',
-                          uploaded
+                          'flex flex-col gap-3 rounded-2xl border p-4 transition-all duration-200',
+                          hasCompleted
                             ? 'bg-emerald-500/5 border-emerald-500/30'
-                            : 'bg-white dark:bg-neutral-900/40 border-neutral-200 dark:border-neutral-800 hover:border-neutral-300 dark:hover:border-neutral-700',
+                            : hasAnyFiles
+                              ? 'bg-amber-500/5 border-amber-500/30'
+                              : 'bg-white dark:bg-neutral-900/40 border-neutral-200 dark:border-neutral-800 hover:border-neutral-300 dark:hover:border-neutral-700',
                         )}
                       >
-                        {/* Left: Item Info */}
-                        <div className="flex items-start gap-3 flex-1 min-w-0">
-                          <div
-                            className={cn(
-                              'flex size-10 shrink-0 items-center justify-center rounded-xl transition-colors',
-                              uploaded
-                                ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
-                                : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400',
-                            )}
-                          >
-                            {uploaded?.status === 'completed' ? (
-                              <CheckCircle2 className="size-5 text-emerald-600 dark:text-emerald-400" />
-                            ) : (
-                              <ItemIcon className="size-5" />
-                            )}
-                          </div>
-
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-2 flex-wrap">
-                              <span className="text-sm font-bold text-neutral-900 dark:text-white">
-                                {item.title}
-                              </span>
-                              {uploaded ? (
-                                <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                                  Verified
-                                </span>
+                        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                          {/* Left: Item Info */}
+                          <div className="flex items-start gap-3 flex-1 min-w-0">
+                            <div
+                              className={cn(
+                                'flex size-10 shrink-0 items-center justify-center rounded-xl transition-colors',
+                                hasCompleted
+                                  ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
+                                  : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400',
+                              )}
+                            >
+                              {hasCompleted ? (
+                                <CheckCircle2 className="size-5 text-emerald-600 dark:text-emerald-400" />
                               ) : (
-                                <span className="text-[10px] text-neutral-400">
-                                  Angle: {item.suggestedAngle}
-                                </span>
+                                <ItemIcon className="size-5" />
                               )}
                             </div>
-                            <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5 line-clamp-1">
-                              {item.description}
-                            </p>
-                          </div>
-                        </div>
 
-                        {/* Right: Inline Single-File Dropzone or Uploaded Preview */}
-                        <div className="w-full sm:w-auto shrink-0">
-                          {!uploaded ? (
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <span className="text-sm font-bold text-neutral-900 dark:text-white">
+                                  {item.title}
+                                </span>
+                                {hasAnyFiles ? (
+                                  <span
+                                    className={cn(
+                                      'inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-bold border',
+                                      hasCompleted
+                                        ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
+                                        : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20',
+                                    )}
+                                  >
+                                    {itemFiles.length}{' '}
+                                    {itemFiles.length === 1 ? 'photo' : 'photos'}
+                                  </span>
+                                ) : (
+                                  <span className="text-[10px] text-neutral-400">
+                                    Angle: {item.suggestedAngle}
+                                  </span>
+                                )}
+                              </div>
+                              <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5 line-clamp-1">
+                                {item.description}
+                              </p>
+                            </div>
+                          </div>
+
+                          {/* Right: Inline Multi-Photo Dropzone (always visible) */}
+                          <div className="w-full sm:w-auto shrink-0">
                             <ChecklistInlineDropzone
                               onDrop={(files) =>
                                 handleChecklistDrop(item.id, files)
                               }
                             />
-                          ) : (
-                            <ChecklistUploadedInlineCard
-                              item={uploaded}
-                              onRemove={() => removeChecklistItem(item.id)}
-                              onRetry={() => retryChecklistItem(item.id)}
-                            />
-                          )}
+                          </div>
                         </div>
+
+                        {/* Attached Photos List */}
+                        {hasAnyFiles && (
+                          <div className="flex flex-wrap gap-2 pt-2 border-t border-neutral-200/60 dark:border-neutral-800/60">
+                            {itemFiles.map((fileItem) => (
+                              <ChecklistUploadedInlineCard
+                                key={fileItem.id}
+                                item={fileItem}
+                                onRemove={() =>
+                                  removeChecklistItem(item.id, fileItem.id)
+                                }
+                                onRetry={() =>
+                                  retryChecklistItem(item.id, fileItem.id)
+                                }
+                              />
+                            ))}
+                          </div>
+                        )}
                       </div>
                     );
                   })}
@@ -2586,12 +2663,12 @@ export function CompleteMediaReviewWizard({
                       <ClipboardCheck className="size-4 text-cyan-500" />
                     </div>
                     <p className="mt-2 text-2xl font-bold text-neutral-900 dark:text-white">
-                      {checklistUploadedCount} / {activeChecklistItems.length}
+                      {checklistDocumentedItemsCount} / {activeChecklistItems.length}
                     </p>
                     <p className="text-[11px] text-neutral-400 mt-0.5">
-                      {checklistUploadedCount === activeChecklistItems.length
+                      {checklistDocumentedItemsCount === activeChecklistItems.length
                         ? '100% item coverage'
-                        : `${activeChecklistItems.length - checklistUploadedCount} pending item`}
+                        : `${activeChecklistItems.length - checklistDocumentedItemsCount} pending item`}
                     </p>
                   </div>
                 </div>
@@ -2714,7 +2791,8 @@ export function CompleteMediaReviewWizard({
                       <>
                         <UploadCloud className="size-4" />
                         <span>
-                          Upload Checklist & Submit ({checklistUploadedCount + checklistStagedCount}/{activeChecklistItems.length})
+                          Upload Checklist & Submit ({checklistStagedCount}{' '}
+                          {checklistStagedCount === 1 ? 'photo' : 'photos'})
                         </span>
                       </>
                     ) : (
@@ -3159,7 +3237,7 @@ function VideoCard({
 }
 
 /**
- * Checklist Inline Single-File Dropzone (Liquid Glass Effect)
+ * Checklist Inline Multi-Photo Dropzone (Liquid Glass Effect)
  */
 function ChecklistInlineDropzone({
   onDrop,
@@ -3171,10 +3249,8 @@ function ChecklistInlineDropzone({
     onDrop,
     accept: {
       'image/*': ['.jpeg', '.jpg', '.png', '.webp', '.heic'],
-      'video/*': ['.mp4', '.mov'],
     },
-    multiple: false,
-    maxFiles: 1,
+    multiple: true,
   });
 
   return (
@@ -3206,7 +3282,7 @@ function ChecklistInlineDropzone({
         </svg>
       </span>
       <span className="relative z-10 text-[11px] font-bold">
-        {isDragActive ? 'Drop file' : 'Add media'}
+        {isDragActive ? 'Drop photos' : 'Add photos'}
       </span>
     </div>
   );

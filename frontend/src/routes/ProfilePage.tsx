@@ -1,7 +1,6 @@
-import { UserCircle, Palette, Globe } from '@phosphor-icons/react'
+import { UserCircle, Globe } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
 import { UserProfileForm } from '@/features/users/components/UserProfileForm'
-import { ThemeSelector } from '@/components/layout/ThemeToggle'
 import { LanguageSelector } from '@/components/layout/LanguageToggle'
 import { PageHeader } from '@/components/layout/PageHeader'
 
@@ -39,27 +38,6 @@ export function ProfilePage() {
           </div>
         </div>
         <LanguageSelector variant="cards" />
-      </div>
-
-      {/* Theme / Appearance Preference Card */}
-      <div className="glass-card rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
-          <span className="glass-subtle flex size-10 shrink-0 items-center justify-center rounded-xl text-accent">
-            <Palette className="size-5" />
-          </span>
-          <div>
-            <h2 className="text-sm font-semibold text-ink">
-              {t('profile.themeTitle', 'Interface Theme')}
-            </h2>
-            <p className="text-xs text-ink-mute">
-              {t(
-                'profile.themeDesc',
-                'Customize appearance across Inspect. Choose light, dark, or sync with your system.',
-              )}
-            </p>
-          </div>
-        </div>
-        <ThemeSelector className="w-full sm:w-64 shrink-0" />
       </div>
 
       {/* Main Profile Form */}

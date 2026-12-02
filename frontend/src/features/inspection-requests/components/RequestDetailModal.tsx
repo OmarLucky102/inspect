@@ -1,4 +1,5 @@
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
@@ -611,8 +612,8 @@ export function RequestDetailModal({
       const hasCompletedValuation = Boolean(
         (details.latestMarketingDecision?.estimatedValue &&
           details.latestMarketingDecision.estimatedValue > 0) ||
-          ((details as any).marketingDecisions &&
-            (details as any).marketingDecisions.length > 0),
+        ((details as any).marketingDecisions &&
+          (details as any).marketingDecisions.length > 0),
       );
 
       // Reviewer or Super Admin submits car details & pricing review
@@ -769,7 +770,15 @@ export function RequestDetailModal({
 
   const isFullPage = mode === 'fullpage';
 
-  return (
+  const renderCenteredOverlay = (content: ReactNode) =>
+    createPortal(
+      <div className="fixed inset-0 z-60 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+        {content}
+      </div>,
+      document.body,
+    );
+
+  const mainContent = (
     <div
       className={
         isFullPage
@@ -1036,7 +1045,9 @@ export function RequestDetailModal({
             {/* Tab Panes */}
             <div
               className={
-                isFullPage ? 'p-4 sm:p-6 space-y-6' : 'flex-1 overflow-y-auto p-4 sm:p-6'
+                isFullPage
+                  ? 'p-4 sm:p-6 space-y-6'
+                  : 'flex-1 overflow-y-auto p-4 sm:p-6'
               }
             >
               {/* TAB 1: OVERVIEW */}
@@ -2267,9 +2278,10 @@ export function RequestDetailModal({
       </div>
 
       {/* ASSIGN REPRESENTATIVE MODAL */}
-      {isAssigning && canAssign && (
-        <div className="fixed inset-0 z-60 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="relative w-full max-w-lg rounded-2xl border border-hairline bg-white p-6 shadow-2xl">
+      {isAssigning &&
+        canAssign &&
+        renderCenteredOverlay(
+          <div className="relative max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-2xl border border-hairline bg-white p-6 shadow-2xl">
             <button
               type="button"
               className={`absolute top-4 ${isArabic ? 'left-4' : 'right-4'} cursor-pointer text-ink-mute hover:text-ink`}
@@ -2412,14 +2424,13 @@ export function RequestDetailModal({
                 </Button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+          </div>,
+        )}
 
       {/* STATUS TRANSITION CONFIRMATION MODAL */}
-      {statusAction && (
-        <div className="fixed inset-0 z-60 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="relative w-full max-w-md rounded-2xl border border-hairline bg-white p-6 shadow-2xl">
+      {statusAction &&
+        renderCenteredOverlay(
+          <div className="relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-2xl border border-hairline bg-white p-6 shadow-2xl">
             <button
               type="button"
               className={`absolute top-4 ${isArabic ? 'left-4' : 'right-4'} cursor-pointer text-ink-mute hover:text-ink`}
@@ -2534,14 +2545,14 @@ export function RequestDetailModal({
                 </Button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+          </div>,
+        )}
 
       {/* SUPER ADMIN FINAL APPROVAL MODAL */}
-      {isFinalApproveOpen && details && (
-        <div className="fixed inset-0 z-60 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="relative w-full max-w-md rounded-2xl border border-hairline bg-white p-6 shadow-2xl">
+      {isFinalApproveOpen &&
+        details &&
+        renderCenteredOverlay(
+          <div className="relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-2xl border border-hairline bg-white p-6 shadow-2xl">
             <button
               type="button"
               className={`absolute top-4 ${isArabic ? 'left-4' : 'right-4'} cursor-pointer text-ink-mute hover:text-ink`}
@@ -2756,14 +2767,14 @@ export function RequestDetailModal({
                 </Button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+          </div>,
+        )}
 
       {/* SUPER ADMIN REQUEST PRICE REVISION MODAL */}
-      {isPriceRevisionOpen && details && (
-        <div className="fixed inset-0 z-60 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="relative w-full max-w-md rounded-2xl border border-hairline bg-white p-6 shadow-2xl">
+      {isPriceRevisionOpen &&
+        details &&
+        renderCenteredOverlay(
+          <div className="relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-2xl border border-hairline bg-white p-6 shadow-2xl">
             <button
               type="button"
               className={`absolute top-4 ${isArabic ? 'left-4' : 'right-4'} cursor-pointer text-ink-mute hover:text-ink`}
@@ -2852,9 +2863,8 @@ export function RequestDetailModal({
                 </Button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+          </div>,
+        )}
 
       {/* CAR DETAILS & VALUATION REVIEW MODAL */}
       {isCarDetailsModalOpen && details && activeBankId && (
@@ -2869,4 +2879,6 @@ export function RequestDetailModal({
       )}
     </div>
   );
+
+  return isFullPage ? mainContent : createPortal(mainContent, document.body);
 }

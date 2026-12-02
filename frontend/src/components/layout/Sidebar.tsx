@@ -7,7 +7,6 @@ import { NAV_SECTIONS, type NavItem } from './nav'
 import { useWorkspace } from '@/features/workspaces/workspace-context'
 import { getCdnAsset } from '@/lib/assets'
 import { LanguageSelector } from './LanguageToggle'
-import { ThemeSelector } from './ThemeToggle'
 
 interface SidebarProps {
   mobileOpen: boolean
@@ -513,14 +512,11 @@ function SidebarBody({
 
       <div className={cn('border-t border-hairline/70 space-y-2.5', collapsed ? 'p-3' : 'p-4')}>
         {isMobileDrawer && !collapsed && (
-          <div className="space-y-2 pb-1">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-medium text-ink-mute">
-                {t('common.language', 'Language')}
-              </span>
-              <LanguageSelector variant="segmented" />
-            </div>
-            <ThemeSelector className="w-full" />
+          <div className="flex items-center justify-between gap-2 pb-1">
+            <span className="text-[11px] font-medium text-ink-mute">
+              {t('common.language', 'Language')}
+            </span>
+            <LanguageSelector variant="segmented" />
           </div>
         )}
         {collapsed ? (

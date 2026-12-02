@@ -235,13 +235,13 @@ export const CarDetailsReviewModal: React.FC<CarDetailsReviewModalProps> = ({
     staleTime: 30 * 1000,
   });
 
-  const odometerPhoto = useMemo(
-    () => evidenceMedia.find((m) => m.checklistItemCode === 'odometer_cluster'),
+  const odometerPhotos = useMemo(
+    () => evidenceMedia.filter((m) => m.checklistItemCode === 'odometer_cluster'),
     [evidenceMedia],
   );
 
-  const roofPhoto = useMemo(
-    () => evidenceMedia.find((m) => m.checklistItemCode === 'panoramic_roof'),
+  const roofPhotos = useMemo(
+    () => evidenceMedia.filter((m) => m.checklistItemCode === 'panoramic_roof'),
     [evidenceMedia],
   );
 
@@ -695,40 +695,19 @@ export const CarDetailsReviewModal: React.FC<CarDetailsReviewModalProps> = ({
                         </span>
                       </div>
 
-                      {isLoadingMedia ? (
-                        <div className="aspect-video w-full rounded-xl bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center text-neutral-400">
-                          <Loader2 className="size-5 animate-spin" />
-                        </div>
-                      ) : odometerPhoto ? (
-                        <div
-                          className="group relative aspect-video w-full rounded-xl overflow-hidden bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 cursor-pointer shadow-xs"
-                          onClick={() =>
-                            setActiveLightboxImage({
-                              url: getMediaFileUrl(odometerPhoto.id),
-                              title: isArabic ? 'صورة العداد' : 'Odometer Cluster',
-                            })
-                          }
-                        >
-                          <img
-                            src={getMediaFileUrl(odometerPhoto.id)}
-                            alt="Odometer Cluster"
-                            className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
-                          />
-                          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1.5 text-white text-xs font-medium">
-                            <ZoomIn className="size-4" />
-                            <span>{isArabic ? 'معاينة وتكبير' : 'Click to inspect'}</span>
-                          </div>
-                        </div>
-                      ) : (
-                        <div className="aspect-video w-full rounded-xl bg-neutral-100/70 dark:bg-neutral-800/50 border border-dashed border-neutral-300 dark:border-neutral-700 flex flex-col items-center justify-center text-neutral-400 text-xs p-4 text-center">
-                          <AlertCircle className="size-6 text-amber-500 mb-1.5" />
-                          <span>
-                            {isArabic
-                              ? 'لم يتم رفع صورة للعداد في هذه المعاينة'
-                              : 'No odometer cluster photo available'}
-                          </span>
-                        </div>
-                      )}
+                      <EvidencePhotoPreview
+                        photos={odometerPhotos}
+                        isLoading={isLoadingMedia}
+                        isArabic={isArabic}
+                        title={isArabic ? 'صورة العداد' : 'Odometer Cluster'}
+                        emptyText={
+                          isArabic
+                            ? 'لم يتم رفع صورة للعداد في هذه المعاينة'
+                            : 'No odometer cluster photo available'
+                        }
+                        hoverBorderClass="hover:border-emerald-500"
+                        onInspect={(img) => setActiveLightboxImage(img)}
+                      />
                     </div>
 
                     {/* Verified Mileage Input right below odometer photo */}
@@ -783,40 +762,19 @@ export const CarDetailsReviewModal: React.FC<CarDetailsReviewModalProps> = ({
                         </span>
                       </div>
 
-                      {isLoadingMedia ? (
-                        <div className="aspect-video w-full rounded-xl bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center text-neutral-400">
-                          <Loader2 className="size-5 animate-spin" />
-                        </div>
-                      ) : roofPhoto ? (
-                        <div
-                          className="group relative aspect-video w-full rounded-xl overflow-hidden bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 cursor-pointer shadow-xs"
-                          onClick={() =>
-                            setActiveLightboxImage({
-                              url: getMediaFileUrl(roofPhoto.id),
-                              title: isArabic ? 'صورة السقف' : 'Sunroof View',
-                            })
-                          }
-                        >
-                          <img
-                            src={getMediaFileUrl(roofPhoto.id)}
-                            alt="Panoramic Roof"
-                            className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
-                          />
-                          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1.5 text-white text-xs font-medium">
-                            <ZoomIn className="size-4" />
-                            <span>{isArabic ? 'معاينة وتكبير' : 'Click to inspect'}</span>
-                          </div>
-                        </div>
-                      ) : (
-                        <div className="aspect-video w-full rounded-xl bg-neutral-100/70 dark:bg-neutral-800/50 border border-dashed border-neutral-300 dark:border-neutral-700 flex flex-col items-center justify-center text-neutral-400 text-xs p-4 text-center">
-                          <AlertCircle className="size-6 text-amber-500 mb-1.5" />
-                          <span>
-                            {isArabic
-                              ? 'لم يتم رفع صورة للسقف في هذه المعاينة'
-                              : 'No roof photo available'}
-                          </span>
-                        </div>
-                      )}
+                      <EvidencePhotoPreview
+                        photos={roofPhotos}
+                        isLoading={isLoadingMedia}
+                        isArabic={isArabic}
+                        title={isArabic ? 'صورة السقف' : 'Sunroof View'}
+                        emptyText={
+                          isArabic
+                            ? 'لم يتم رفع صورة للسقف في هذه المعاينة'
+                            : 'No roof photo available'
+                        }
+                        hoverBorderClass="hover:border-purple-500"
+                        onInspect={(img) => setActiveLightboxImage(img)}
+                      />
                     </div>
 
                     {/* Sunroof Specification dropdown right below roof photo */}
@@ -1106,3 +1064,88 @@ export const CarDetailsReviewModal: React.FC<CarDetailsReviewModalProps> = ({
     </>
   );
 };
+
+/**
+ * Renders one or more checklist evidence photos with a primary zoomable preview and thumbnail strip.
+ */
+function EvidencePhotoPreview({
+  photos,
+  isLoading,
+  isArabic,
+  title,
+  emptyText,
+  hoverBorderClass,
+  onInspect,
+}: {
+  photos: Array<{ id: string }>;
+  isLoading: boolean;
+  isArabic: boolean;
+  title: string;
+  emptyText: string;
+  hoverBorderClass: string;
+  onInspect: (img: { url: string; title: string }) => void;
+}) {
+  if (isLoading) {
+    return (
+      <div className="aspect-video w-full rounded-xl bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center text-neutral-400">
+        <Loader2 className="size-5 animate-spin" />
+      </div>
+    );
+  }
+
+  if (photos.length === 0) {
+    return (
+      <div className="aspect-video w-full rounded-xl bg-neutral-100/70 dark:bg-neutral-800/50 border border-dashed border-neutral-300 dark:border-neutral-700 flex flex-col items-center justify-center text-neutral-400 text-xs p-4 text-center">
+        <AlertCircle className="size-6 text-amber-500 mb-1.5" />
+        <span>{emptyText}</span>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-2">
+      <div
+        className="group relative aspect-video w-full rounded-xl overflow-hidden bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 cursor-pointer shadow-xs"
+        onClick={() =>
+          onInspect({
+            url: getMediaFileUrl(photos[0].id),
+            title,
+          })
+        }
+      >
+        <img
+          src={getMediaFileUrl(photos[0].id)}
+          alt={title}
+          className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
+        />
+        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1.5 text-white text-xs font-medium">
+          <ZoomIn className="size-4" />
+          <span>{isArabic ? 'معاينة وتكبير' : 'Click to inspect'}</span>
+        </div>
+      </div>
+      {photos.length > 1 && (
+        <div className="grid grid-cols-4 gap-1.5">
+          {photos.map((photo, idx) => (
+            <button
+              key={photo.id}
+              type="button"
+              onClick={() =>
+                onInspect({
+                  url: getMediaFileUrl(photo.id),
+                  title: `${title} (${idx + 1})`,
+                })
+              }
+              className={`aspect-video overflow-hidden rounded-lg border border-neutral-200 dark:border-neutral-700 bg-neutral-100 dark:bg-neutral-800 cursor-pointer transition-colors ${hoverBorderClass}`}
+            >
+              <img
+                src={getMediaFileUrl(photo.id)}
+                alt={`${title} ${idx + 1}`}
+                className="size-full object-cover"
+              />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

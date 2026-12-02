@@ -58,6 +58,10 @@ export async function batchUploadInspectionImages(
   if (input.captureSessionId)
     form.append('captureSessionId', input.captureSessionId);
   if (input.categoryId) form.append('categoryId', input.categoryId);
+  if (input.sortOrder !== undefined)
+    form.append('sortOrder', String(input.sortOrder));
+  if (input.checklistItemCode)
+    form.append('checklistItemCode', input.checklistItemCode);
 
   const res = await api.post<{ status: string; data: BatchUploadDto }>(
     `/media/inspections/${input.inspectionId}/batch`,

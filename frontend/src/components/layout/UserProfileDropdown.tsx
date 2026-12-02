@@ -6,7 +6,6 @@ import { useWorkspace } from '@/features/workspaces/workspace-context'
 import { UserProfileForm } from '@/features/users/components/UserProfileForm'
 import { useAnimatedMount } from '@/lib/use-animated-mount'
 import { useDropdownDismiss } from '@/lib/use-dropdown-dismiss'
-import { ThemeSelector } from './ThemeToggle'
 import { LanguageSelector } from './LanguageToggle'
 
 export function UserProfileDropdown() {
@@ -93,19 +92,6 @@ export function UserProfileDropdown() {
                 <X className="size-4" />
               </button>
             </div>
-          </div>
-
-          {/* Theme Appearance Selector */}
-          <div className="flex flex-col min-[380px]:flex-row min-[380px]:items-center justify-between gap-2 min-[380px]:gap-3 border-b border-hairline/70 bg-paper/30 px-4 sm:px-5 py-2.5 shrink-0">
-            <div className="min-w-0">
-              <p className="text-xs font-semibold text-ink leading-tight">
-                {t('common.theme', 'Theme')}
-              </p>
-              <p className="text-[10px] text-ink-mute truncate">
-                {t('profile.themeSystem', 'Light, dark, or system preference')}
-              </p>
-            </div>
-            <ThemeSelector className="w-full min-[380px]:w-44 shrink-0" />
           </div>
 
           {/* Language Selector */}

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   FileImage,
   Video,
@@ -17,27 +18,39 @@ interface InspectionMediaGalleryProps {
   inspectionId: string;
 }
 
-export function InspectionMediaGallery({ inspectionId }: InspectionMediaGalleryProps) {
+export function InspectionMediaGallery({
+  inspectionId,
+}: InspectionMediaGalleryProps) {
   const [filterType, setFilterType] = useState<MediaType | 'all'>('all');
   const [selectedMedia, setSelectedMedia] = useState<MediaDto | null>(null);
 
   const queryType = filterType === 'all' ? undefined : filterType;
-  const { data: mediaItems = [], isLoading, isError, error, refetch } = useInspectionMedia(
-    inspectionId,
-    queryType,
-  );
+  const {
+    data: mediaItems = [],
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useInspectionMedia(inspectionId, queryType);
 
-  const images = mediaItems.filter((item) => item.mimeType.startsWith('image/'));
-  const videos = mediaItems.filter((item) => item.mimeType.startsWith('video/'));
+  const images = mediaItems.filter((item) =>
+    item.mimeType.startsWith('image/'),
+  );
+  const videos = mediaItems.filter((item) =>
+    item.mimeType.startsWith('video/'),
+  );
 
   return (
     <div className="space-y-6">
       {/* Header and Filter Controls */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-hairline pb-4">
         <div>
-          <h3 className="text-base font-bold text-ink">Inspection Media Evidence</h3>
+          <h3 className="text-base font-bold text-ink">
+            Inspection Media Evidence
+          </h3>
           <p className="text-xs text-ink-mute mt-0.5">
-            Photos, 360 walkaround videos, and checklist documentation uploaded for this inspection.
+            Photos, 360 walkaround videos, and checklist documentation uploaded
+            for this inspection.
           </p>
         </div>
 
@@ -85,7 +98,9 @@ export function InspectionMediaGallery({ inspectionId }: InspectionMediaGalleryP
       {isLoading && (
         <div className="flex flex-col items-center justify-center py-16 text-center">
           <Loader2 className="size-8 animate-spin text-accent mb-2" />
-          <p className="text-xs font-medium text-ink-mute">Loading inspection media evidence…</p>
+          <p className="text-xs font-medium text-ink-mute">
+            Loading inspection media evidence…
+          </p>
         </div>
       )}
 
@@ -93,9 +108,12 @@ export function InspectionMediaGallery({ inspectionId }: InspectionMediaGalleryP
       {isError && (
         <div className="rounded-xl border border-rose-200 bg-rose-50 p-6 text-center">
           <AlertCircle className="size-8 text-rose-500 mx-auto mb-2" />
-          <h4 className="text-sm font-semibold text-rose-900">Failed to load media</h4>
+          <h4 className="text-sm font-semibold text-rose-900">
+            Failed to load media
+          </h4>
           <p className="text-xs text-rose-600 mt-1 max-w-sm mx-auto">
-            {(error as any)?.message || 'Could not retrieve media files for this inspection.'}
+            {(error as any)?.message ||
+              'Could not retrieve media files for this inspection.'}
           </p>
           <button
             type="button"
@@ -113,7 +131,9 @@ export function InspectionMediaGallery({ inspectionId }: InspectionMediaGalleryP
           <div className="size-12 rounded-2xl bg-white border border-hairline flex items-center justify-center mx-auto mb-3 shadow-2xs">
             <FileImage className="size-6 text-ink-mute" />
           </div>
-          <h4 className="text-sm font-semibold text-ink">No media uploaded yet</h4>
+          <h4 className="text-sm font-semibold text-ink">
+            No media uploaded yet
+          </h4>
           <p className="text-xs text-ink-mute mt-1 max-w-sm mx-auto">
             {filterType === 'all'
               ? 'Photos and videos captured by the representative or uploaded from dashboard will appear here.'
@@ -134,9 +154,13 @@ export function InspectionMediaGallery({ inspectionId }: InspectionMediaGalleryP
             return (
               <div
                 key={item.id}
-                onClick={() => !isPending && !isFailed && setSelectedMedia(item)}
+                onClick={() =>
+                  !isPending && !isFailed && setSelectedMedia(item)
+                }
                 className={`group relative overflow-hidden rounded-xl border border-hairline bg-white shadow-2xs transition-all hover:shadow-md ${
-                  !isPending && !isFailed ? 'cursor-pointer hover:border-accent' : ''
+                  !isPending && !isFailed
+                    ? 'cursor-pointer hover:border-accent'
+                    : ''
                 }`}
               >
                 {/* Media Container */}
@@ -171,7 +195,9 @@ export function InspectionMediaGallery({ inspectionId }: InspectionMediaGalleryP
                   {isPending && (
                     <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/75 p-2 text-center text-white">
                       <Loader2 className="size-5 animate-spin text-accent mb-1" />
-                      <span className="text-[10px] font-semibold">Processing video…</span>
+                      <span className="text-[10px] font-semibold">
+                        Processing video…
+                      </span>
                     </div>
                   )}
 
@@ -196,7 +222,10 @@ export function InspectionMediaGallery({ inspectionId }: InspectionMediaGalleryP
                 {/* Caption / Meta */}
                 <div className="p-2 text-start">
                   <div className="flex items-center justify-between gap-1">
-                    <p className="truncate text-xs font-semibold text-ink" title={item.fileName}>
+                    <p
+                      className="truncate text-xs font-semibold text-ink"
+                      title={item.fileName}
+                    >
                       {item.fileName}
                     </p>
                     {item.status === 'UPLOADED' && (
@@ -219,65 +248,70 @@ export function InspectionMediaGallery({ inspectionId }: InspectionMediaGalleryP
       )}
 
       {/* Media Lightbox / Preview Modal */}
-      {selectedMedia && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in-50"
-          onClick={() => setSelectedMedia(null)}
-        >
+      {selectedMedia &&
+        createPortal(
           <div
-            className="relative max-h-[90vh] max-w-4xl w-full overflow-hidden rounded-2xl bg-neutral-900 shadow-2xl flex flex-col"
-            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in-50"
+            onClick={() => setSelectedMedia(null)}
           >
-            {/* Lightbox Header */}
-            <div className="flex items-center justify-between px-4 py-3 bg-neutral-900 border-b border-neutral-800 text-white">
-              <div className="min-w-0">
-                <p className="truncate text-sm font-semibold">{selectedMedia.fileName}</p>
-                <p className="text-xs text-neutral-400 font-mono">
-                  {(selectedMedia.fileSize / (1024 * 1024)).toFixed(2)} MB • {selectedMedia.mimeType}
-                </p>
+            <div
+              className="relative max-h-[90vh] max-w-4xl w-full overflow-hidden rounded-2xl bg-neutral-900 shadow-2xl flex flex-col"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Lightbox Header */}
+              <div className="flex items-center justify-between px-4 py-3 bg-neutral-900 border-b border-neutral-800 text-white">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold">
+                    {selectedMedia.fileName}
+                  </p>
+                  <p className="text-xs text-neutral-400 font-mono">
+                    {(selectedMedia.fileSize / (1024 * 1024)).toFixed(2)} MB •{' '}
+                    {selectedMedia.mimeType}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <a
+                    href={getMediaFileUrl(selectedMedia.id)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="rounded-lg bg-neutral-800 p-1.5 text-neutral-300 hover:text-white transition-colors"
+                    title="Open original in new tab"
+                  >
+                    <ExternalLink className="size-4" />
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedMedia(null)}
+                    className="cursor-pointer rounded-lg bg-neutral-800 p-1.5 text-neutral-300 hover:text-white transition-colors"
+                  >
+                    ✕
+                  </button>
+                </div>
               </div>
-              <div className="flex items-center gap-2">
-                <a
-                  href={getMediaFileUrl(selectedMedia.id)}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="rounded-lg bg-neutral-800 p-1.5 text-neutral-300 hover:text-white transition-colors"
-                  title="Open original in new tab"
-                >
-                  <ExternalLink className="size-4" />
-                </a>
-                <button
-                  type="button"
-                  onClick={() => setSelectedMedia(null)}
-                  className="cursor-pointer rounded-lg bg-neutral-800 p-1.5 text-neutral-300 hover:text-white transition-colors"
-                >
-                  ✕
-                </button>
-              </div>
-            </div>
 
-            {/* Lightbox Content */}
-            <div className="flex-1 flex items-center justify-center p-2 bg-black min-h-[300px] max-h-[75vh]">
-              {selectedMedia.mimeType.startsWith('video/') ? (
-                <video
-                  src={getMediaFileUrl(selectedMedia.id)}
-                  controls
-                  autoPlay
-                  className="max-h-[70vh] max-w-full rounded-lg"
-                />
-              ) : (
-                <img
-                  src={getMediaFileUrl(selectedMedia.id)}
-                  alt={selectedMedia.fileName}
-                  className="max-h-[70vh] max-w-full object-contain rounded-lg"
-                />
-              )}
+              {/* Lightbox Content */}
+              <div className="flex-1 flex items-center justify-center p-2 bg-black min-h-[300px] max-h-[75vh]">
+                {selectedMedia.mimeType.startsWith('video/') ? (
+                  <video
+                    src={getMediaFileUrl(selectedMedia.id)}
+                    controls
+                    autoPlay
+                    className="max-h-[70vh] max-w-full rounded-lg"
+                  />
+                ) : (
+                  <img
+                    src={getMediaFileUrl(selectedMedia.id)}
+                    alt={selectedMedia.fileName}
+                    className="max-h-[70vh] max-w-full object-contain rounded-lg"
+                  />
+                )}
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }
