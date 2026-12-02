@@ -4,7 +4,6 @@ import { Button } from '@/components/ui/button';
 import { useLogout } from '@/features/auth/use-logout';
 import { BankWorkspaceDropdown } from './BankWorkspaceDropdown';
 import { LanguageToggle } from './LanguageToggle';
-import { ThemeToggle } from './ThemeToggle';
 import { UserProfileDropdown } from './UserProfileDropdown';
 
 interface AdminHeaderProps {
@@ -45,10 +44,9 @@ export function AdminHeader({ onMenu, title, meta }: AdminHeaderProps) {
 
           <div className="hidden h-5 w-px bg-hairline sm:block" />
 
-          {/* Quick Theme & Language Controls */}
+          {/* Quick Language Control */}
           <div className="hidden items-center gap-1.5 md:flex">
             <LanguageToggle />
-            <ThemeToggle />
           </div>
 
           {/* Interactive Profile Circle Avatar Dropdown */}

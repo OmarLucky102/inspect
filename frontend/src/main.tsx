@@ -19,15 +19,23 @@ if (linkEl) {
   linkEl.href = faviconUrl
 }
 
+// Enforce dark mode as the default and only theme
+document.documentElement.classList.add('dark')
+try {
+  localStorage.setItem('theme', 'dark')
+} catch {
+  // Ignore storage errors in restricted browsing contexts
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
+      <ThemeProvider attribute="class" defaultTheme="dark" forcedTheme="dark" enableSystem={false}>
         <BrowserRouter>
           <GlobalErrorBoundary>
             <AuthProvider>
               <App />
-              <Toaster position="top-center" toastOptions={{ duration: 3200 }} />
+              <Toaster theme="dark" position="top-center" toastOptions={{ duration: 3200 }} />
             </AuthProvider>
           </GlobalErrorBoundary>
         </BrowserRouter>
