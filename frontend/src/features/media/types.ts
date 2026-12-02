@@ -74,6 +74,8 @@ export interface BatchUploadInput {
   inspectionId: string;
   captureSessionId?: string;
   categoryId?: string;
+  sortOrder?: number;
+  checklistItemCode?: string;
   signal?: AbortSignal;
 }
 

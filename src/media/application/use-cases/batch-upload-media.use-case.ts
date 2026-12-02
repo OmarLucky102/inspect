@@ -76,7 +76,13 @@ export class BatchUploadMediaUseCase {
 
     const taskPromises = files.map((file, index) =>
       limit(() =>
-        this.processSingleImage(file, context, actor, baseSortOrder + index),
+        this.processSingleImage(
+          file,
+          context,
+          actor,
+          baseSortOrder + index,
+          dto.checklistItemCode ?? null,
+        ),
       ),
     );
 
@@ -123,6 +129,7 @@ export class BatchUploadMediaUseCase {
     context: ResolvedInspectionMediaContext,
     actor: BatchUploadActor,
     sortOrder: number,
+    checklistItemCode: string | null,
   ): Promise<BatchMediaItemResult> {
     const originalName = file.originalname || 'image';
 
@@ -159,6 +166,7 @@ export class BatchUploadMediaUseCase {
       categoryId: context.categoryId,
       uploadedById: actor.id,
       captureSessionId: context.captureSessionId,
+      checklistItemCode,
       fileName: originalName,
       fileUrl: objectKey,
       mimeType: file.mimetype,

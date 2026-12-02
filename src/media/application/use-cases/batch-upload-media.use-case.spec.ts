@@ -393,5 +393,28 @@ describe('BatchUploadMediaUseCase', () => {
       expect(result.failed).toBe(1);
       expect((result.results[0] as any).errorCode).toBe('DATABASE_ERROR');
     });
+
+    it('should persist checklistItemCode on each media entity when provided', async () => {
+      const files = [
+        createMockFile('odo-1.jpg'),
+        createMockFile('odo-2.jpg'),
+      ];
+
+      const result = await useCase.execute(
+        files,
+        {
+          inspectionId: mockInspectionId,
+          categoryId: 'CHECKLIST',
+          checklistItemCode: 'odometer_cluster',
+        },
+        mockActor,
+      );
+
+      expect(result.uploaded).toBe(2);
+      expect(mediaRepository.save).toHaveBeenCalledTimes(2);
+      for (const [savedMedia] of mediaRepository.save.mock.calls) {
+        expect(savedMedia.checklistItemCode).toBe('odometer_cluster');
+      }
+    });
   });
 });

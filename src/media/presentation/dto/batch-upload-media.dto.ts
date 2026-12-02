@@ -15,4 +15,8 @@ export class BatchUploadMediaDto {
   @IsInt()
   @Min(0)
   sortOrder?: number;
+
+  @IsOptional()
+  @IsString()
+  checklistItemCode?: string;
 }
