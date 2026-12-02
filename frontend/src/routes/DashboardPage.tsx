@@ -23,7 +23,7 @@ import {
 import { KpiTelemetryGrid } from '@/features/dashboard/components/KpiTelemetryGrid';
 import { OperationalPipelineFlow } from '@/features/dashboard/components/OperationalPipelineFlow';
 import { VolumeTrendChart } from '@/features/dashboard/components/VolumeTrendChart';
-import { StatusBreakdownChart } from '@/features/dashboard/components/StatusBreakdownChart';
+import { WorkflowQueueBoard } from '@/features/dashboard/components/WorkflowQueueBoard';
 import { CategoryDistributionChart } from '@/features/dashboard/components/CategoryDistributionChart';
 import { QualityAndPriorityCard } from '@/features/dashboard/components/QualityAndPriorityCard';
 import { RecentRequestsTable } from '@/features/dashboard/components/RecentRequestsTable';
@@ -269,15 +269,16 @@ export function DashboardPage() {
         isLoading={isLoading}
       />
 
-      {/* Primary Charts Row: Volume Trend + Status Donut */}
+      {/* Primary Charts Row: Volume Trend + Workflow Queue & Outcomes */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <VolumeTrendChart
           volumeTrend={analytics?.volumeTrend}
           isLoading={isLoading}
           isArabic={Boolean(isArabic)}
         />
-        <StatusBreakdownChart
+        <WorkflowQueueBoard
           statusBreakdown={analytics?.statusBreakdown}
+          overview={analytics?.overview}
           isLoading={isLoading}
         />
       </div>
