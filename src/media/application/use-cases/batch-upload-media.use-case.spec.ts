@@ -395,10 +395,7 @@ describe('BatchUploadMediaUseCase', () => {
     });
 
     it('should persist checklistItemCode on each media entity when provided', async () => {
-      const files = [
-        createMockFile('odo-1.jpg'),
-        createMockFile('odo-2.jpg'),
-      ];
+      const files = [createMockFile('odo-1.jpg'), createMockFile('odo-2.jpg')];
 
       const result = await useCase.execute(
         files,
