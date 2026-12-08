@@ -71,8 +71,11 @@ export interface AdminReportInspectorSummaryRow {
   underReview: number;
   completed: number;
   approved: number;
+  totalCompleted: number;
   rejected: number;
   cancelled: number;
+  activeDaysCount: number;
+  banksServedCount: number;
   assignmentsSent: number;
   assignmentsAccepted: number;
   assignmentsRejected: number;
@@ -161,6 +164,7 @@ export interface AdminReportPreviewResult {
     activePipeline: number;
     completed: number;
     approved: number;
+    totalCompleted: number;
     rejected: number;
     cancelled: number;
     approvalRatePct: number;

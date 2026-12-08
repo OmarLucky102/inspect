@@ -768,7 +768,9 @@ export function ReportsPage() {
                   {isPreviewLoading ? '—' : (overview?.totalRequests ?? 0)}
                 </span>
                 <span className="rounded-full bg-[#e3242c]/20 px-2 py-0.5 font-mono text-[10px] font-semibold text-red-300">
-                  {overview?.approved ?? 0} {t('statuses.approved', 'Approved')}
+                  {overview?.totalCompleted ??
+                    (overview?.completed ?? 0) + (overview?.approved ?? 0)}{' '}
+                  {t('reports.thCompletedTotal', 'Completed')}
                 </span>
               </div>
             </div>
@@ -923,7 +925,25 @@ export function ReportsPage() {
                           : t('reports.thBank', 'Bank')}
                       </TableHead>
                       <TableHead>{t('reports.thTotal', 'Requests')}</TableHead>
+                      {reportType === 'INSPECTORS' && (
+                        <TableHead>
+                          {t('reports.thCompletedTotal', 'Completed')}
+                        </TableHead>
+                      )}
                       <TableHead>{t('reports.thApproved', 'Approved')}</TableHead>
+                      {reportType === 'INSPECTORS' && (
+                        <>
+                          <TableHead>
+                            {t('reports.thRejectedCancelled', 'Rejected')}
+                          </TableHead>
+                          <TableHead>
+                            {t('reports.thActiveDays', 'Days')}
+                          </TableHead>
+                          <TableHead>
+                            {t('reports.thTurnaround', 'Avg Time')}
+                          </TableHead>
+                        </>
+                      )}
                       <TableHead>{t('reports.thRate', 'Rate')}</TableHead>
                       <TableHead className="text-end">
                         {t('reports.thValuation', 'Valuation (EGP)')}
@@ -936,43 +956,125 @@ export function ReportsPage() {
                         <TableRow key={i}>
                           <TableCell><Skeleton className="h-4 w-32" /></TableCell>
                           <TableCell><Skeleton className="h-4 w-10" /></TableCell>
+                          {reportType === 'INSPECTORS' && (
+                            <TableCell><Skeleton className="h-4 w-10" /></TableCell>
+                          )}
                           <TableCell><Skeleton className="h-4 w-10" /></TableCell>
+                          {reportType === 'INSPECTORS' && (
+                            <>
+                              <TableCell><Skeleton className="h-4 w-10" /></TableCell>
+                              <TableCell><Skeleton className="h-4 w-10" /></TableCell>
+                              <TableCell><Skeleton className="h-4 w-12" /></TableCell>
+                            </>
+                          )}
                           <TableCell><Skeleton className="h-4 w-12" /></TableCell>
                           <TableCell><Skeleton className="ms-auto h-4 w-20" /></TableCell>
                         </TableRow>
                       ))
                     ) : reportType === 'INSPECTORS' ? (
-                      (preview?.inspectors ?? []).map((ins) => (
-                        <TableRow
-                          key={ins.representativeId}
-                          onClick={() => {
-                            setSelectedInspectorId(ins.representativeId);
-                            setPage(1);
-                          }}
-                          className="cursor-pointer"
-                        >
-                          <TableCell>
-                            <div className="font-medium text-white">
-                              {ins.name}
-                            </div>
-                            <div className="font-mono text-[10px] text-zinc-400">
-                              {ins.representativeCode}
-                            </div>
-                          </TableCell>
-                          <TableCell className="font-mono font-semibold text-white">
-                            {ins.totalAssigned}
-                          </TableCell>
-                          <TableCell className="font-mono text-[#84cc16]">
-                            {ins.approved}
-                          </TableCell>
-                          <TableCell className="font-mono text-zinc-300">
-                            {ins.acceptanceRatePct}%
-                          </TableCell>
-                          <TableCell className="text-end font-mono text-white">
-                            {ins.totalValuation.toLocaleString('en-US')}
-                          </TableCell>
-                        </TableRow>
-                      ))
+                      <>
+                        {(preview?.inspectors ?? []).map((ins) => {
+                          const totalCompleted =
+                            ins.totalCompleted ?? ins.completed + ins.approved;
+                          return (
+                            <TableRow
+                              key={ins.representativeId}
+                              onClick={() => {
+                                setSelectedInspectorId(ins.representativeId);
+                                setPage(1);
+                              }}
+                              className="cursor-pointer"
+                            >
+                              <TableCell>
+                                <div className="font-medium text-white">
+                                  {ins.name}
+                                </div>
+                                <div className="font-mono text-[10px] text-zinc-400">
+                                  {ins.representativeCode}
+                                  {ins.governorateName
+                                    ? ` · ${isArabic && ins.governorateNameAr ? ins.governorateNameAr : ins.governorateName}`
+                                    : ''}
+                                </div>
+                              </TableCell>
+                              <TableCell className="font-mono font-semibold text-white">
+                                {ins.totalAssigned}
+                              </TableCell>
+                              <TableCell className="font-mono font-semibold text-emerald-300">
+                                {totalCompleted}
+                              </TableCell>
+                              <TableCell className="font-mono text-[#84cc16]">
+                                {ins.approved}
+                              </TableCell>
+                              <TableCell className="font-mono text-rose-300">
+                                {ins.rejected + ins.cancelled}
+                              </TableCell>
+                              <TableCell className="font-mono text-zinc-300">
+                                {ins.activeDaysCount ?? 0}
+                              </TableCell>
+                              <TableCell className="font-mono text-zinc-300">
+                                {ins.avgTurnaroundHours}h
+                              </TableCell>
+                              <TableCell className="font-mono text-zinc-300">
+                                {ins.acceptanceRatePct}%
+                              </TableCell>
+                              <TableCell className="text-end font-mono text-white">
+                                {ins.totalValuation.toLocaleString('en-US')}
+                              </TableCell>
+                            </TableRow>
+                          );
+                        })}
+                        {(preview?.inspectors.length ?? 0) > 0 && (
+                          <TableRow className="border-t border-white/15 bg-white/[0.04] font-semibold hover:bg-white/[0.04]">
+                            <TableCell className="text-xs font-bold text-white">
+                              {t('reports.grandTotal', 'Grand Total')} (
+                              {preview?.inspectors.length})
+                            </TableCell>
+                            <TableCell className="font-mono font-bold text-white">
+                              {preview!.inspectors.reduce(
+                                (sum, r) => sum + r.totalAssigned,
+                                0,
+                              )}
+                            </TableCell>
+                            <TableCell className="font-mono font-bold text-emerald-300">
+                              {preview!.inspectors.reduce(
+                                (sum, r) =>
+                                  sum +
+                                  (r.totalCompleted ?? r.completed + r.approved),
+                                0,
+                              )}
+                            </TableCell>
+                            <TableCell className="font-mono font-bold text-[#84cc16]">
+                              {preview!.inspectors.reduce(
+                                (sum, r) => sum + r.approved,
+                                0,
+                              )}
+                            </TableCell>
+                            <TableCell className="font-mono font-bold text-rose-300">
+                              {preview!.inspectors.reduce(
+                                (sum, r) => sum + r.rejected + r.cancelled,
+                                0,
+                              )}
+                            </TableCell>
+                            <TableCell className="font-mono font-bold text-zinc-300">
+                              {preview!.inspectors.reduce(
+                                (sum, r) => sum + (r.activeDaysCount ?? 0),
+                                0,
+                              )}
+                            </TableCell>
+                            <TableCell className="font-mono font-bold text-zinc-300">
+                              {overview?.avgTurnaroundHours ?? 0}h
+                            </TableCell>
+                            <TableCell className="font-mono font-bold text-zinc-300">
+                              {overview?.acceptanceRatePct ?? 0}%
+                            </TableCell>
+                            <TableCell className="text-end font-mono font-bold text-white">
+                              {preview!.inspectors
+                                .reduce((sum, r) => sum + r.totalValuation, 0)
+                                .toLocaleString('en-US')}
+                            </TableCell>
+                          </TableRow>
+                        )}
+                      </>
                     ) : (
                       (preview?.banks ?? []).map((b) => (
                         <TableRow

@@ -204,6 +204,10 @@ describe('AdminReportPrismaDataAdapter', () => {
     expect(dataset.inspectors).toHaveLength(1);
     expect(dataset.inspectors[0].totalAssigned).toBe(1);
     expect(dataset.inspectors[0].approved).toBe(1);
+    expect(dataset.inspectors[0].totalCompleted).toBe(1);
+    expect(dataset.inspectors[0].activeDaysCount).toBe(1);
+    expect(dataset.inspectors[0].banksServedCount).toBe(1);
+    expect(dataset.overview.totalCompleted).toBe(1);
     expect(dataset.inspectors[0].assignmentsSent).toBe(2);
     expect(dataset.inspectors[0].assignmentsAccepted).toBe(1);
     expect(dataset.inspectors[0].assignmentsRejected).toBe(1);

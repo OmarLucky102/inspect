@@ -7,6 +7,7 @@ export interface AdminReportLabels {
   sheets: {
     summary: string;
     inspectorsPerformance: string;
+    representativesBreakdown: string;
     banksPerformance: string;
     dailyTrend: string;
     requestDetails: string;
@@ -28,6 +29,7 @@ export interface AdminReportLabels {
   };
   kpis: {
     sectionTitle: string;
+    inspectorsSummarySection: string;
     totalInspectors: string;
     activeInspectors: string;
     totalBanks: string;
@@ -36,6 +38,7 @@ export interface AdminReportLabels {
     activePipeline: string;
     completed: string;
     approved: string;
+    totalCompleted: string;
     rejected: string;
     cancelled: string;
     approvalRate: string;
@@ -63,8 +66,11 @@ export interface AdminReportLabels {
     underReview: string;
     completed: string;
     approved: string;
+    totalCompleted: string;
     rejected: string;
     cancelled: string;
+    activeDays: string;
+    banksServed: string;
     assignmentsSent: string;
     assignmentsAccepted: string;
     assignmentsRejected: string;
@@ -113,6 +119,10 @@ export interface AdminReportLabels {
     assignedAt: string;
     completedAt: string;
     turnaroundHours: string;
+    turnaroundDays: string;
+    vehicleSummary: string;
+    checklistSummary: string;
+    rowNumber: string;
     notes: string;
     assignedBy: string;
     rejectedReason: string;
@@ -127,6 +137,16 @@ export interface AdminReportLabels {
     no: string;
     totalRow: string;
   };
+  breakdown: {
+    sheetTitle: string;
+    repSubtotal: string;
+    grandTotalTitle: string;
+    totalReps: string;
+    activeReps: string;
+    noInspections: string;
+    performanceSummary: string;
+    contactAndLocation: string;
+  };
 }
 
 const EN_LABELS: AdminReportLabels = {
@@ -136,6 +156,7 @@ const EN_LABELS: AdminReportLabels = {
   sheets: {
     summary: 'Executive Summary',
     inspectorsPerformance: 'Inspectors Performance',
+    representativesBreakdown: 'Representatives Breakdown',
     banksPerformance: 'Banks Performance',
     dailyTrend: 'Daily Trend',
     requestDetails: 'Inspection Requests',
@@ -157,6 +178,7 @@ const EN_LABELS: AdminReportLabels = {
   },
   kpis: {
     sectionTitle: 'Key Performance Indicators',
+    inspectorsSummarySection: 'Individual Representatives Summary & Totals',
     totalInspectors: 'Total Inspectors',
     activeInspectors: 'Active Inspectors',
     totalBanks: 'Total Partner Banks',
@@ -165,6 +187,7 @@ const EN_LABELS: AdminReportLabels = {
     activePipeline: 'Active Pipeline',
     completed: 'Completed (Awaiting Final Approval)',
     approved: 'Approved',
+    totalCompleted: 'Total Completed (Completed + Approved)',
     rejected: 'Rejected',
     cancelled: 'Cancelled',
     approvalRate: 'Approval Rate (%)',
@@ -192,8 +215,11 @@ const EN_LABELS: AdminReportLabels = {
     underReview: 'Under Review',
     completed: 'Completed',
     approved: 'Approved',
+    totalCompleted: 'Total Completed',
     rejected: 'Rejected',
     cancelled: 'Cancelled',
+    activeDays: 'Active Days',
+    banksServed: 'Banks Served',
     assignmentsSent: 'Assignments Sent',
     assignmentsAccepted: 'Accepted',
     assignmentsRejected: 'Rejected Assignments',
@@ -242,6 +268,10 @@ const EN_LABELS: AdminReportLabels = {
     assignedAt: 'Assigned At',
     completedAt: 'Completed At',
     turnaroundHours: 'Turnaround (hrs)',
+    turnaroundDays: 'Turnaround (days)',
+    vehicleSummary: 'Vehicle',
+    checklistSummary: 'Checklist (P/F/R)',
+    rowNumber: '#',
     notes: 'Notes',
     assignedBy: 'Assigned By',
     rejectedReason: 'Rejection Reason',
@@ -256,6 +286,16 @@ const EN_LABELS: AdminReportLabels = {
     no: 'No',
     totalRow: 'TOTAL / AVG',
   },
+  breakdown: {
+    sheetTitle: 'Representatives Detailed Activity & Salary Calculation Report',
+    repSubtotal: 'Representative Subtotal',
+    grandTotalTitle: 'GRAND TOTAL ACROSS ALL REPRESENTATIVES',
+    totalReps: 'Total Representatives',
+    activeReps: 'Active Representatives',
+    noInspections: 'No inspections recorded in the selected date range.',
+    performanceSummary: 'Performance & Salary Metrics',
+    contactAndLocation: 'Contact & Region',
+  },
 };
 
 const AR_LABELS: AdminReportLabels = {
@@ -265,6 +305,7 @@ const AR_LABELS: AdminReportLabels = {
   sheets: {
     summary: 'الملخص التنفيذي',
     inspectorsPerformance: 'أداء المفتشين',
+    representativesBreakdown: 'تفصيل المفتشين للرواتب',
     banksPerformance: 'أداء البنوك',
     dailyTrend: 'الاتجاه اليومي',
     requestDetails: 'تفاصيل طلبات الفحص',
@@ -286,6 +327,7 @@ const AR_LABELS: AdminReportLabels = {
   },
   kpis: {
     sectionTitle: 'مؤشرات الأداء الرئيسية',
+    inspectorsSummarySection: 'ملخص وإجماليات كل مفتش على حدة',
     totalInspectors: 'إجمالي المفتشين',
     activeInspectors: 'المفتشون النشطون',
     totalBanks: 'إجمالي البنوك',
@@ -294,6 +336,7 @@ const AR_LABELS: AdminReportLabels = {
     activePipeline: 'طلبات قيد التنفيذ',
     completed: 'مكتمل (بانتظار الاعتماد النهائي)',
     approved: 'معتمد نهائياً',
+    totalCompleted: 'إجمالي المعاينات المكتملة (مكتمل + معتمد)',
     rejected: 'مرفوض',
     cancelled: 'ملغي',
     approvalRate: 'نسبة الاعتماد (%)',
@@ -321,8 +364,11 @@ const AR_LABELS: AdminReportLabels = {
     underReview: 'قيد المراجعة',
     completed: 'مكتمل',
     approved: 'معتمد',
+    totalCompleted: 'إجمالي المكتمل',
     rejected: 'مرفوض',
     cancelled: 'ملغي',
+    activeDays: 'أيام العمل النشطة',
+    banksServed: 'عدد البنوك',
     assignmentsSent: 'التكليفات المرسلة',
     assignmentsAccepted: 'التكليفات المقبولة',
     assignmentsRejected: 'التكليفات المرفوضة',
@@ -371,6 +417,10 @@ const AR_LABELS: AdminReportLabels = {
     assignedAt: 'تاريخ التعيين',
     completedAt: 'تاريخ الإكمال',
     turnaroundHours: 'زمن التنفيذ (ساعة)',
+    turnaroundDays: 'زمن التنفيذ (يوم)',
+    vehicleSummary: 'المركبة',
+    checklistSummary: 'بنود الفحص (ن/ف/إ)',
+    rowNumber: 'م',
     notes: 'ملاحظات',
     assignedBy: 'تم التعيين بواسطة',
     rejectedReason: 'سبب الرفض',
@@ -384,6 +434,16 @@ const AR_LABELS: AdminReportLabels = {
     yes: 'نعم',
     no: 'لا',
     totalRow: 'الإجمالي / المتوسط',
+  },
+  breakdown: {
+    sheetTitle: 'التقرير التفصيلي لنشاط المفتشين وحساب الرواتب',
+    repSubtotal: 'إجمالي المفتش',
+    grandTotalTitle: 'الإجمالي العام لجميع المفتشين',
+    totalReps: 'إجمالي المفتشين',
+    activeReps: 'المفتشون النشطون',
+    noInspections: 'لا توجد معاينات مسجلة في الفترة المحددة.',
+    performanceSummary: 'مؤشرات الأداء والرواتب',
+    contactAndLocation: 'بيانات التواصل والنطاق',
   },
 };
 

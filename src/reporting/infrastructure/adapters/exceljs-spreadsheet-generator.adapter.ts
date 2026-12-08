@@ -73,6 +73,7 @@ export class ExceljsSpreadsheetGeneratorAdapter implements ISpreadsheetGenerator
         isAr,
         labels.columns.totalRow,
       );
+      this.buildRepresentativesBreakdownSheet(workbook, dataset, labels, isAr);
     } else {
       this.writeTableSheet(
         workbook,
@@ -233,6 +234,7 @@ export class ExceljsSpreadsheetGeneratorAdapter implements ISpreadsheetGenerator
     rowIdx += 1;
 
     const ov = dataset.overview;
+    const totalCompletedOv = ov.totalCompleted ?? ov.completed + ov.approved;
     const kpiRows: Array<[string, number, string]> = [
       [
         isInspectors ? labels.kpis.totalInspectors : labels.kpis.totalBanks,
@@ -246,6 +248,7 @@ export class ExceljsSpreadsheetGeneratorAdapter implements ISpreadsheetGenerator
       ],
       [labels.kpis.totalRequests, ov.totalRequests, INT_FMT],
       [labels.kpis.activePipeline, ov.activePipeline, INT_FMT],
+      [labels.kpis.totalCompleted, totalCompletedOv, INT_FMT],
       [labels.kpis.completed, ov.completed, INT_FMT],
       [labels.kpis.approved, ov.approved, INT_FMT],
       [labels.kpis.rejected, ov.rejected, INT_FMT],
@@ -289,9 +292,745 @@ export class ExceljsSpreadsheetGeneratorAdapter implements ISpreadsheetGenerator
     }
 
     sheet.getColumn(1).width = 28;
-    sheet.getColumn(2).width = 24;
+    sheet.getColumn(2).width = 26;
     sheet.getColumn(3).width = 22;
     sheet.getColumn(4).width = 22;
+
+    if (isInspectors && dataset.inspectors.length > 0) {
+      rowIdx += 1;
+      const summaryCols = 13;
+      sheet.mergeCells(rowIdx, 1, rowIdx, summaryCols);
+      const secCell = sheet.getCell(rowIdx, 1);
+      secCell.value = labels.kpis.inspectorsSummarySection;
+      secCell.font = { bold: true, size: 12, color: { argb: 'FFFFFFFF' } };
+      secCell.fill = {
+        type: 'pattern',
+        pattern: 'solid',
+        fgColor: { argb: 'FF1E293B' },
+      };
+      secCell.alignment = {
+        vertical: 'middle',
+        horizontal: isAr ? 'right' : 'left',
+        indent: 1,
+      };
+      sheet.getRow(rowIdx).height = 24;
+      rowIdx += 1;
+
+      const c = labels.columns;
+      const repHeaders = [
+        c.inspectorCode,
+        c.inspectorName,
+        c.status,
+        c.governorate,
+        c.activeDays,
+        c.totalAssigned,
+        c.totalCompleted,
+        c.approved,
+        c.completed,
+        c.inProgress,
+        c.underReview,
+        c.rejected,
+        c.totalValuation,
+      ];
+
+      const headerRow = sheet.getRow(rowIdx);
+      repHeaders.forEach((h, idx) => {
+        const cell = headerRow.getCell(idx + 1);
+        cell.value = h;
+        cell.font = { bold: true, size: 10, color: { argb: 'FFFFFFFF' } };
+        cell.fill = {
+          type: 'pattern',
+          pattern: 'solid',
+          fgColor: { argb: 'FF0F172A' },
+        };
+        cell.alignment = {
+          vertical: 'middle',
+          horizontal: idx >= 4 ? 'right' : isAr ? 'right' : 'left',
+          wrapText: true,
+        };
+        this.applyBorder(cell, 'FF334155');
+      });
+      headerRow.height = 24;
+      rowIdx += 1;
+
+      const firstRepRow = rowIdx;
+      dataset.inspectors.forEach((rep, idx) => {
+        const row = sheet.getRow(rowIdx);
+        const totalCompleted =
+          rep.totalCompleted ?? rep.completed + rep.approved;
+        const govName =
+          (isAr
+            ? rep.governorateNameAr || rep.governorateName
+            : rep.governorateName) ??
+          rep.branchName ??
+          '';
+        const vals: Array<string | number> = [
+          rep.representativeCode,
+          rep.name,
+          rep.isActive ? c.active : c.inactive,
+          govName,
+          rep.activeDaysCount ?? 0,
+          rep.totalAssigned,
+          totalCompleted,
+          rep.approved,
+          rep.completed,
+          rep.inProgress,
+          rep.underReview,
+          rep.rejected,
+          rep.totalValuation,
+        ];
+
+        const bg = idx % 2 === 0 ? 'FFFFFFFF' : 'FFF8FAFC';
+        vals.forEach((val, colIdx) => {
+          const cell = row.getCell(colIdx + 1);
+          cell.value = val;
+          if (colIdx === 12) {
+            cell.numFmt = CURRENCY_FMT;
+          } else if (colIdx >= 4) {
+            cell.numFmt = INT_FMT;
+          }
+          cell.alignment = {
+            vertical: 'middle',
+            horizontal:
+              colIdx === 2
+                ? 'center'
+                : colIdx >= 4
+                  ? 'right'
+                  : isAr
+                    ? 'right'
+                    : 'left',
+          };
+          if (colIdx === 6) {
+            cell.fill = {
+              type: 'pattern',
+              pattern: 'solid',
+              fgColor: { argb: 'FFD1FAE5' },
+            };
+            cell.font = { bold: true, color: { argb: 'FF065F46' } };
+          } else {
+            cell.fill = {
+              type: 'pattern',
+              pattern: 'solid',
+              fgColor: { argb: bg },
+            };
+            cell.font = {
+              bold: colIdx === 1,
+              color: { argb: 'FF0F172A' },
+            };
+          }
+          this.applyBorder(cell);
+        });
+        row.height = 20;
+        rowIdx += 1;
+      });
+      const lastRepRow = rowIdx - 1;
+
+      const totalRow = sheet.getRow(rowIdx);
+      for (let colIdx = 0; colIdx < summaryCols; colIdx += 1) {
+        const cell = totalRow.getCell(colIdx + 1);
+        const colLetter = this.columnIndexToLetter(colIdx + 1);
+        if (colIdx === 0) {
+          cell.value = labels.columns.totalRow;
+        } else if (colIdx >= 4) {
+          cell.value = {
+            formula: `SUM(${colLetter}${firstRepRow}:${colLetter}${lastRepRow})`,
+          };
+          cell.numFmt = colIdx === 12 ? CURRENCY_FMT : INT_FMT;
+        } else {
+          cell.value = '';
+        }
+        cell.font = { bold: true, color: { argb: 'FF0F172A' } };
+        cell.fill = {
+          type: 'pattern',
+          pattern: 'solid',
+          fgColor: { argb: 'FFE2E8F0' },
+        };
+        cell.alignment = {
+          vertical: 'middle',
+          horizontal: colIdx >= 4 ? 'right' : isAr ? 'right' : 'left',
+        };
+        this.applyBorder(cell, 'FF94A3B8');
+      }
+      totalRow.height = 22;
+
+      for (let colIdx = 5; colIdx <= summaryCols; colIdx += 1) {
+        sheet.getColumn(colIdx).width = colIdx === 13 ? 22 : 16;
+      }
+    }
+  }
+
+  private buildRepresentativesBreakdownSheet(
+    workbook: ExcelJS.Workbook,
+    dataset: AdminReportDataset,
+    labels: AdminReportLabels,
+    isAr: boolean,
+  ): void {
+    const safeName = labels.sheets.representativesBreakdown.slice(0, 31);
+    const sheet = workbook.addWorksheet(safeName, {
+      views: [{ rightToLeft: isAr, showGridLines: true }],
+    });
+
+    const totalCols = 18;
+    const rangeDisplay =
+      dataset.meta.from || dataset.meta.to
+        ? `${dataset.meta.from ? dataset.meta.from.toISOString().slice(0, 16).replace('T', ' ') : labels.meta.fromStart} ${labels.meta.toLabel} ${dataset.meta.to ? dataset.meta.to.toISOString().slice(0, 16).replace('T', ' ') : labels.meta.untilNow}`
+        : labels.meta.allTime;
+
+    sheet.mergeCells(1, 1, 1, totalCols);
+    const brandCell = sheet.getCell(1, 1);
+    brandCell.value = labels.brandTitle;
+    brandCell.font = { bold: true, size: 11, color: { argb: 'FFEA580C' } };
+    brandCell.fill = {
+      type: 'pattern',
+      pattern: 'solid',
+      fgColor: { argb: 'FF0F172A' },
+    };
+    brandCell.alignment = {
+      vertical: 'middle',
+      horizontal: isAr ? 'right' : 'left',
+      indent: 1,
+    };
+    sheet.getRow(1).height = 22;
+
+    sheet.mergeCells(2, 1, 2, totalCols);
+    const titleCell = sheet.getCell(2, 1);
+    titleCell.value = `${labels.breakdown.sheetTitle}  —  ${dataset.meta.targetLabel}  (${rangeDisplay})`;
+    titleCell.font = { bold: true, size: 13, color: { argb: 'FFFFFFFF' } };
+    titleCell.fill = {
+      type: 'pattern',
+      pattern: 'solid',
+      fgColor: { argb: 'FF0F172A' },
+    };
+    titleCell.alignment = {
+      vertical: 'middle',
+      horizontal: isAr ? 'right' : 'left',
+      indent: 1,
+    };
+    sheet.getRow(2).height = 28;
+
+    const c = labels.columns;
+    let rowIdx = 4;
+
+    const reqMatchesInspector = (
+      req: AdminReportDataset['requests'][number],
+      rep: AdminReportDataset['inspectors'][number],
+    ): boolean => {
+      if (req.inspectorId === rep.representativeId) return true;
+      if (
+        rep.userId &&
+        (req.inspectorUserId === rep.userId || req.inspectorId === rep.userId)
+      ) {
+        return true;
+      }
+      if (
+        rep.representativeCode &&
+        req.inspectorCode === rep.representativeCode
+      ) {
+        return true;
+      }
+      return false;
+    };
+
+    const requestHeaders = [
+      c.rowNumber,
+      c.requestNumber,
+      c.status,
+      c.priority,
+      c.bankName,
+      c.customerName,
+      c.customerPhone,
+      c.vehicleSummary,
+      c.vin,
+      c.plateNumber,
+      c.governorate,
+      c.city,
+      c.requestedAt,
+      c.completedAt,
+      c.turnaroundHours,
+      c.estimatedValue,
+      c.checklistSummary,
+      c.notes,
+    ];
+
+    for (const rep of dataset.inspectors) {
+      const repRequests = dataset.requests.filter((r) =>
+        reqMatchesInspector(r, rep),
+      );
+      const totalCompleted = rep.totalCompleted ?? rep.completed + rep.approved;
+      const govText = isAr
+        ? rep.governorateNameAr || rep.governorateName
+        : rep.governorateName;
+      const cityText = isAr ? rep.cityNameAr || rep.cityName : rep.cityName;
+      const regionParts = [rep.branchName, govText, cityText, rep.locationName]
+        .filter(Boolean)
+        .join(' • ');
+      const contactParts = [rep.phone, rep.email].filter(Boolean).join(' | ');
+
+      // Representative Identity Header Banner
+      sheet.mergeCells(rowIdx, 1, rowIdx, totalCols);
+      const repBanner = sheet.getCell(rowIdx, 1);
+      const statusText = rep.isActive ? c.active : c.inactive;
+      repBanner.value = `[${rep.representativeCode}]  ${rep.name}  (${statusText})${contactParts ? `   |   ${contactParts}` : ''}${regionParts ? `   |   ${regionParts}` : ''}`;
+      repBanner.font = { bold: true, size: 11, color: { argb: 'FFFFFFFF' } };
+      repBanner.fill = {
+        type: 'pattern',
+        pattern: 'solid',
+        fgColor: { argb: 'FF1E293B' },
+      };
+      repBanner.alignment = {
+        vertical: 'middle',
+        horizontal: isAr ? 'right' : 'left',
+        indent: 1,
+      };
+      sheet.getRow(rowIdx).height = 24;
+      rowIdx += 1;
+
+      // Representative Salary & Performance Summary Strip (Labels + Values)
+      const metricPairs: Array<{
+        label: string;
+        value: number;
+        fmt: string;
+        highlight?: boolean;
+      }> = [
+        { label: c.totalAssigned, value: rep.totalAssigned, fmt: INT_FMT },
+        {
+          label: c.totalCompleted,
+          value: totalCompleted,
+          fmt: INT_FMT,
+          highlight: true,
+        },
+        { label: c.approved, value: rep.approved, fmt: INT_FMT },
+        { label: c.completed, value: rep.completed, fmt: INT_FMT },
+        { label: c.inProgress, value: rep.inProgress, fmt: INT_FMT },
+        { label: c.underReview, value: rep.underReview, fmt: INT_FMT },
+        { label: c.rejected, value: rep.rejected, fmt: INT_FMT },
+        { label: c.cancelled, value: rep.cancelled, fmt: INT_FMT },
+        {
+          label: c.activeDays,
+          value: rep.activeDaysCount ?? 0,
+          fmt: INT_FMT,
+        },
+        {
+          label: c.banksServed,
+          value: rep.banksServedCount ?? 0,
+          fmt: INT_FMT,
+        },
+        { label: c.assignmentsSent, value: rep.assignmentsSent, fmt: INT_FMT },
+        {
+          label: c.assignmentsAccepted,
+          value: rep.assignmentsAccepted,
+          fmt: INT_FMT,
+        },
+        {
+          label: c.assignmentsRejected,
+          value: rep.assignmentsRejected,
+          fmt: INT_FMT,
+        },
+        {
+          label: c.acceptanceRatePct,
+          value: rep.acceptanceRatePct,
+          fmt: DECIMAL_FMT,
+        },
+        {
+          label: c.approvalRatePct,
+          value: rep.approvalRatePct,
+          fmt: DECIMAL_FMT,
+        },
+        {
+          label: c.avgTurnaroundHours,
+          value: rep.avgTurnaroundHours,
+          fmt: DECIMAL_FMT,
+        },
+        {
+          label: c.checklistPassRatePct,
+          value: rep.checklistPassRatePct,
+          fmt: DECIMAL_FMT,
+        },
+        {
+          label: c.totalValuation,
+          value: rep.totalValuation,
+          fmt: CURRENCY_FMT,
+        },
+      ];
+
+      const metricLabelRow = sheet.getRow(rowIdx);
+      const metricValueRow = sheet.getRow(rowIdx + 1);
+      metricPairs.forEach((m, idx) => {
+        const lCell = metricLabelRow.getCell(idx + 1);
+        lCell.value = m.label;
+        lCell.font = { bold: true, size: 9, color: { argb: 'FF334155' } };
+        lCell.fill = {
+          type: 'pattern',
+          pattern: 'solid',
+          fgColor: { argb: m.highlight ? 'FFD1FAE5' : 'FFF1F5F9' },
+        };
+        lCell.alignment = {
+          vertical: 'middle',
+          horizontal: 'center',
+          wrapText: true,
+        };
+        this.applyBorder(lCell, 'FFCBD5E1');
+
+        const vCell = metricValueRow.getCell(idx + 1);
+        vCell.value = m.value;
+        vCell.numFmt = m.fmt;
+        vCell.font = {
+          bold: true,
+          size: 10,
+          color: { argb: m.highlight ? 'FF065F46' : 'FF0F172A' },
+        };
+        vCell.fill = {
+          type: 'pattern',
+          pattern: 'solid',
+          fgColor: { argb: m.highlight ? 'FFECFDF5' : 'FFFFFFFF' },
+        };
+        vCell.alignment = { vertical: 'middle', horizontal: 'center' };
+        this.applyBorder(vCell, 'FFCBD5E1');
+      });
+      metricLabelRow.height = 24;
+      metricValueRow.height = 20;
+      rowIdx += 2;
+
+      // Inspection Detail Table Header
+      const subHeaderRow = sheet.getRow(rowIdx);
+      requestHeaders.forEach((h, idx) => {
+        const cell = subHeaderRow.getCell(idx + 1);
+        cell.value = h;
+        cell.font = { bold: true, size: 9.5, color: { argb: 'FFFFFFFF' } };
+        cell.fill = {
+          type: 'pattern',
+          pattern: 'solid',
+          fgColor: { argb: 'FF334155' },
+        };
+        cell.alignment = {
+          vertical: 'middle',
+          horizontal:
+            idx === 0 || idx === 2 || idx === 3 || idx === 16
+              ? 'center'
+              : idx === 14 || idx === 15
+                ? 'right'
+                : isAr
+                  ? 'right'
+                  : 'left',
+          wrapText: true,
+        };
+        this.applyBorder(cell, 'FF475569');
+      });
+      subHeaderRow.height = 22;
+      rowIdx += 1;
+
+      if (repRequests.length > 0) {
+        const firstDataRow = rowIdx;
+        repRequests.forEach((req, idx) => {
+          const row = sheet.getRow(rowIdx);
+          const bg = idx % 2 === 0 ? 'FFFFFFFF' : 'FFF8FAFC';
+          const vehicleParts = [
+            req.brandName,
+            req.modelName,
+            req.trimName,
+            req.manufactureYear,
+          ]
+            .filter(Boolean)
+            .join(' ');
+          const govVal =
+            (isAr
+              ? req.governorateNameAr || req.governorateName
+              : req.governorateName) ?? '';
+          const cityVal =
+            (isAr ? req.cityNameAr || req.cityName : req.cityName) ?? '';
+          const checklistVal = `${req.checklistPassCount}/${req.checklistFailCount}/${req.checklistReshootCount}`;
+
+          const vals: Array<string | number | Date | null> = [
+            idx + 1,
+            req.requestNumber,
+            req.status,
+            req.priority,
+            `${req.bankName} (${req.bankCode})`,
+            req.customerName,
+            req.customerPhone,
+            vehicleParts,
+            req.vehicleVin ?? '',
+            req.plateNumber ?? '',
+            govVal,
+            cityVal,
+            req.requestedAt,
+            req.completedAt ?? '',
+            req.turnaroundHours ?? '',
+            req.estimatedValue ?? '',
+            checklistVal,
+            req.notes ?? '',
+          ];
+
+          vals.forEach((val, colIdx) => {
+            const cell = row.getCell(colIdx + 1);
+            cell.value = val ?? '';
+            if (colIdx === 0) {
+              cell.numFmt = INT_FMT;
+            } else if (
+              (colIdx === 12 || colIdx === 13) &&
+              val instanceof Date
+            ) {
+              cell.numFmt = DATE_FMT;
+            } else if (colIdx === 14 && typeof val === 'number') {
+              cell.numFmt = DECIMAL_FMT;
+            } else if (colIdx === 15 && typeof val === 'number') {
+              cell.numFmt = CURRENCY_FMT;
+            }
+
+            cell.alignment = {
+              vertical: 'middle',
+              horizontal:
+                colIdx === 0 || colIdx === 2 || colIdx === 3 || colIdx === 16
+                  ? 'center'
+                  : colIdx === 14 || colIdx === 15
+                    ? 'right'
+                    : isAr
+                      ? 'right'
+                      : 'left',
+            };
+
+            if (colIdx === 2 && STATUS_BADGE_COLORS[req.status]) {
+              const badge = STATUS_BADGE_COLORS[req.status];
+              cell.fill = {
+                type: 'pattern',
+                pattern: 'solid',
+                fgColor: { argb: badge.fill },
+              };
+              cell.font = { bold: true, color: { argb: badge.font } };
+            } else {
+              cell.fill = {
+                type: 'pattern',
+                pattern: 'solid',
+                fgColor: { argb: bg },
+              };
+              cell.font = { color: { argb: 'FF0F172A' } };
+            }
+            this.applyBorder(cell);
+          });
+          row.height = 19;
+          rowIdx += 1;
+        });
+        const lastDataRow = rowIdx - 1;
+
+        // Representative Subtotal Row
+        const subtotalRow = sheet.getRow(rowIdx);
+        for (let colIdx = 0; colIdx < totalCols; colIdx += 1) {
+          const cell = subtotalRow.getCell(colIdx + 1);
+          if (colIdx === 0) {
+            cell.value = {
+              formula: `COUNTA(B${firstDataRow}:B${lastDataRow})`,
+            };
+            cell.numFmt = INT_FMT;
+          } else if (colIdx === 1) {
+            cell.value = `${labels.breakdown.repSubtotal}: ${rep.name}`;
+          } else if (colIdx === 2) {
+            cell.value = `${c.totalCompleted}: ${totalCompleted}`;
+          } else if (colIdx === 14) {
+            cell.value = {
+              formula: `IFERROR(AVERAGE(O${firstDataRow}:O${lastDataRow}),0)`,
+            };
+            cell.numFmt = DECIMAL_FMT;
+          } else if (colIdx === 15) {
+            cell.value = {
+              formula: `SUM(P${firstDataRow}:P${lastDataRow})`,
+            };
+            cell.numFmt = CURRENCY_FMT;
+          } else {
+            cell.value = '';
+          }
+          cell.font = { bold: true, color: { argb: 'FF0F172A' } };
+          cell.fill = {
+            type: 'pattern',
+            pattern: 'solid',
+            fgColor: { argb: 'FFE2E8F0' },
+          };
+          cell.alignment = {
+            vertical: 'middle',
+            horizontal:
+              colIdx === 0 || colIdx === 2
+                ? 'center'
+                : colIdx === 14 || colIdx === 15
+                  ? 'right'
+                  : isAr
+                    ? 'right'
+                    : 'left',
+          };
+          this.applyBorder(cell, 'FF94A3B8');
+        }
+        subtotalRow.height = 21;
+        rowIdx += 1;
+      } else {
+        sheet.mergeCells(rowIdx, 1, rowIdx, totalCols);
+        const emptyCell = sheet.getCell(rowIdx, 1);
+        emptyCell.value = `${labels.breakdown.repSubtotal}: ${rep.name} — ${labels.breakdown.noInspections}`;
+        emptyCell.font = { italic: true, color: { argb: 'FF64748B' } };
+        emptyCell.fill = {
+          type: 'pattern',
+          pattern: 'solid',
+          fgColor: { argb: 'FFF8FAFC' },
+        };
+        emptyCell.alignment = {
+          vertical: 'middle',
+          horizontal: isAr ? 'right' : 'left',
+          indent: 1,
+        };
+        for (let colIdx = 1; colIdx <= totalCols; colIdx += 1) {
+          this.applyBorder(sheet.getRow(rowIdx).getCell(colIdx));
+        }
+        sheet.getRow(rowIdx).height = 20;
+        rowIdx += 1;
+      }
+
+      rowIdx += 1;
+    }
+
+    // Grand Total Across All Representatives Section
+    sheet.mergeCells(rowIdx, 1, rowIdx, totalCols);
+    const gtBanner = sheet.getCell(rowIdx, 1);
+    gtBanner.value = labels.breakdown.grandTotalTitle;
+    gtBanner.font = { bold: true, size: 11, color: { argb: 'FFEA580C' } };
+    gtBanner.fill = {
+      type: 'pattern',
+      pattern: 'solid',
+      fgColor: { argb: 'FF0F172A' },
+    };
+    gtBanner.alignment = {
+      vertical: 'middle',
+      horizontal: isAr ? 'right' : 'left',
+      indent: 1,
+    };
+    sheet.getRow(rowIdx).height = 24;
+    rowIdx += 1;
+
+    const reps = dataset.inspectors;
+    const sumField = (
+      fn: (r: AdminReportDataset['inspectors'][number]) => number,
+    ) => reps.reduce((acc, r) => acc + fn(r), 0);
+    const gtOv = dataset.overview;
+
+    const grandTotals: Array<{
+      label: string;
+      value: number;
+      fmt: string;
+      highlight?: boolean;
+    }> = [
+      { label: labels.breakdown.totalReps, value: reps.length, fmt: INT_FMT },
+      {
+        label: labels.breakdown.activeReps,
+        value: reps.filter((r) => r.isActive).length,
+        fmt: INT_FMT,
+      },
+      {
+        label: c.totalAssigned,
+        value: sumField((r) => r.totalAssigned),
+        fmt: INT_FMT,
+      },
+      {
+        label: c.totalCompleted,
+        value: sumField((r) => r.totalCompleted ?? r.completed + r.approved),
+        fmt: INT_FMT,
+        highlight: true,
+      },
+      { label: c.approved, value: sumField((r) => r.approved), fmt: INT_FMT },
+      { label: c.completed, value: sumField((r) => r.completed), fmt: INT_FMT },
+      {
+        label: c.inProgress,
+        value: sumField((r) => r.inProgress),
+        fmt: INT_FMT,
+      },
+      {
+        label: c.underReview,
+        value: sumField((r) => r.underReview),
+        fmt: INT_FMT,
+      },
+      { label: c.rejected, value: sumField((r) => r.rejected), fmt: INT_FMT },
+      { label: c.cancelled, value: sumField((r) => r.cancelled), fmt: INT_FMT },
+      {
+        label: c.activeDays,
+        value: sumField((r) => r.activeDaysCount ?? 0),
+        fmt: INT_FMT,
+      },
+      {
+        label: c.assignmentsSent,
+        value: sumField((r) => r.assignmentsSent),
+        fmt: INT_FMT,
+      },
+      {
+        label: c.assignmentsAccepted,
+        value: sumField((r) => r.assignmentsAccepted),
+        fmt: INT_FMT,
+      },
+      {
+        label: c.assignmentsRejected,
+        value: sumField((r) => r.assignmentsRejected),
+        fmt: INT_FMT,
+      },
+      {
+        label: c.acceptanceRatePct,
+        value: gtOv.acceptanceRatePct,
+        fmt: DECIMAL_FMT,
+      },
+      {
+        label: c.approvalRatePct,
+        value: gtOv.approvalRatePct,
+        fmt: DECIMAL_FMT,
+      },
+      {
+        label: c.avgTurnaroundHours,
+        value: gtOv.avgTurnaroundHours,
+        fmt: DECIMAL_FMT,
+      },
+      {
+        label: c.totalValuation,
+        value: sumField((r) => r.totalValuation),
+        fmt: CURRENCY_FMT,
+        highlight: true,
+      },
+    ];
+
+    const gtLabelRow = sheet.getRow(rowIdx);
+    const gtValueRow = sheet.getRow(rowIdx + 1);
+    grandTotals.forEach((g, idx) => {
+      const lCell = gtLabelRow.getCell(idx + 1);
+      lCell.value = g.label;
+      lCell.font = { bold: true, size: 9, color: { argb: 'FFFFFFFF' } };
+      lCell.fill = {
+        type: 'pattern',
+        pattern: 'solid',
+        fgColor: { argb: 'FF1E293B' },
+      };
+      lCell.alignment = {
+        vertical: 'middle',
+        horizontal: 'center',
+        wrapText: true,
+      };
+      this.applyBorder(lCell, 'FF475569');
+
+      const vCell = gtValueRow.getCell(idx + 1);
+      vCell.value = g.value;
+      vCell.numFmt = g.fmt;
+      vCell.font = {
+        bold: true,
+        size: 11,
+        color: { argb: g.highlight ? 'FF065F46' : 'FF0F172A' },
+      };
+      vCell.fill = {
+        type: 'pattern',
+        pattern: 'solid',
+        fgColor: { argb: g.highlight ? 'FFD1FAE5' : 'FFE2E8F0' },
+      };
+      vCell.alignment = { vertical: 'middle', horizontal: 'center' };
+      this.applyBorder(vCell, 'FF94A3B8');
+    });
+    gtLabelRow.height = 24;
+    gtValueRow.height = 24;
+
+    const colWidths = [
+      12, 22, 16, 12, 24, 22, 16, 26, 20, 15, 16, 16, 18, 18, 16, 22, 15, 28,
+    ];
+    colWidths.forEach((w, idx) => {
+      sheet.getColumn(idx + 1).width = w;
+    });
   }
 
   private writeTableSheet<T>(
@@ -402,7 +1141,7 @@ export class ExceljsSpreadsheetGeneratorAdapter implements ISpreadsheetGenerator
           if (col.numFmt) cell.numFmt = col.numFmt;
         } else if (col.totalAggregation === 'avg') {
           cell.value = {
-            formula: `AVERAGE(${colLetter}2:${colLetter}${lastDataRow})`,
+            formula: `IFERROR(AVERAGE(${colLetter}2:${colLetter}${lastDataRow}),0)`,
           };
           if (col.numFmt) cell.numFmt = col.numFmt;
         } else {
@@ -544,15 +1283,44 @@ export class ExceljsSpreadsheetGeneratorAdapter implements ISpreadsheetGenerator
       },
       { key: 'branch', header: c.branch, value: (r) => r.branchName ?? '' },
       {
+        key: 'location',
+        header: c.location,
+        value: (r) => r.locationName ?? '',
+      },
+      {
         key: 'active',
         header: c.status,
         value: (r) => (r.isActive ? c.active : c.inactive),
         align: 'center',
       },
       {
+        key: 'activeDaysCount',
+        header: c.activeDays,
+        value: (r) => r.activeDaysCount ?? 0,
+        numFmt: INT_FMT,
+        align: 'right',
+        totalAggregation: 'sum',
+      },
+      {
+        key: 'banksServedCount',
+        header: c.banksServed,
+        value: (r) => r.banksServedCount ?? 0,
+        numFmt: INT_FMT,
+        align: 'right',
+        totalAggregation: 'sum',
+      },
+      {
         key: 'totalAssigned',
         header: c.totalAssigned,
         value: (r) => r.totalAssigned,
+        numFmt: INT_FMT,
+        align: 'right',
+        totalAggregation: 'sum',
+      },
+      {
+        key: 'totalCompleted',
+        header: c.totalCompleted,
+        value: (r) => r.totalCompleted ?? r.completed + r.approved,
         numFmt: INT_FMT,
         align: 'right',
         totalAggregation: 'sum',
@@ -654,6 +1422,14 @@ export class ExceljsSpreadsheetGeneratorAdapter implements ISpreadsheetGenerator
         totalAggregation: 'avg',
       },
       {
+        key: 'avgTurnaroundDays',
+        header: c.avgTurnaroundDays,
+        value: (r) => r.avgTurnaroundDays,
+        numFmt: DECIMAL_FMT,
+        align: 'right',
+        totalAggregation: 'avg',
+      },
+      {
         key: 'totalValuation',
         header: c.totalValuation,
         value: (r) => r.totalValuation,
@@ -668,6 +1444,30 @@ export class ExceljsSpreadsheetGeneratorAdapter implements ISpreadsheetGenerator
         numFmt: CURRENCY_FMT,
         align: 'right',
         totalAggregation: 'avg',
+      },
+      {
+        key: 'checklistPassCount',
+        header: c.checklistPass,
+        value: (r) => r.checklistPassCount,
+        numFmt: INT_FMT,
+        align: 'right',
+        totalAggregation: 'sum',
+      },
+      {
+        key: 'checklistFailCount',
+        header: c.checklistFail,
+        value: (r) => r.checklistFailCount,
+        numFmt: INT_FMT,
+        align: 'right',
+        totalAggregation: 'sum',
+      },
+      {
+        key: 'checklistReshootCount',
+        header: c.checklistReshoot,
+        value: (r) => r.checklistReshootCount,
+        numFmt: INT_FMT,
+        align: 'right',
+        totalAggregation: 'sum',
       },
       {
         key: 'checklistPassRatePct',
