@@ -1,19 +1,25 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { CaretDown, SidebarSimple, X } from '@phosphor-icons/react'
-import { NavLink, useLocation } from 'react-router-dom'
-import { useTranslation } from 'react-i18next'
-import { cn } from '@/lib/cn'
-import { NAV_SECTIONS, type NavItem } from './nav'
-import { useWorkspace } from '@/features/workspaces/workspace-context'
-import { getCdnAsset } from '@/lib/assets'
-import { LanguageSelector } from './LanguageToggle'
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
+import { CaretDown, SidebarSimple, X } from '@phosphor-icons/react';
+import { NavLink, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { cn } from '@/lib/cn';
+import { NAV_SECTIONS, type NavItem } from './nav';
+import { useWorkspace } from '@/features/workspaces/workspace-context';
+import { getCdnAsset } from '@/lib/assets';
+import { LanguageSelector } from './LanguageToggle';
 
 interface SidebarProps {
-  mobileOpen: boolean
-  onClose: () => void
-  collapsed?: boolean
-  onToggleCollapse?: () => void
-  onExpand?: () => void
+  mobileOpen: boolean;
+  onClose: () => void;
+  collapsed?: boolean;
+  onToggleCollapse?: () => void;
+  onExpand?: () => void;
 }
 
 function SidebarBody({
@@ -23,135 +29,140 @@ function SidebarBody({
   onExpand,
   isMobileDrawer = false,
 }: {
-  onNavigate?: () => void
-  collapsed?: boolean
-  onToggleCollapse?: () => void
-  onExpand?: () => void
-  isMobileDrawer?: boolean
+  onNavigate?: () => void;
+  collapsed?: boolean;
+  onToggleCollapse?: () => void;
+  onExpand?: () => void;
+  isMobileDrawer?: boolean;
 }) {
-  const { user } = useWorkspace()
-  const { t } = useTranslation()
-  const { pathname } = useLocation()
-  const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({})
-  const navRef = useRef<HTMLElement | null>(null)
+  const { user } = useWorkspace();
+  const { t } = useTranslation();
+  const { pathname } = useLocation();
+  const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>(
+    {},
+  );
+  const navRef = useRef<HTMLElement | null>(null);
 
   // Floating sliding liquid pill indicator state
   const [indicatorStyle, setIndicatorStyle] = useState<{
-    x: number
-    y: number
-    width: number
-    height: number
-    opacity: number
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    opacity: number;
   }>({
     x: 0,
     y: 0,
     width: 0,
     height: 0,
     opacity: 0,
-  })
-  const [indicatorReady, setIndicatorReady] = useState(false)
-  const [isLanding, setIsLanding] = useState(false)
+  });
+  const [indicatorReady, setIndicatorReady] = useState(false);
+  const [isLanding, setIsLanding] = useState(false);
 
   // Filter sections based on role. SUPER_ADMIN sees everything.
   const isSuperAdmin =
-    user?.role === 'SUPER_ADMIN' || user?.role === 'SYSTEM_ADMIN'
-  const canManageRepresentatives = isSuperAdmin
+    user?.role === 'SUPER_ADMIN' || user?.role === 'SYSTEM_ADMIN';
+  const canManageRepresentatives = isSuperAdmin;
 
   const getSectionTitle = (title: string) => {
     switch (title.toLowerCase()) {
       case 'operate':
-        return t('nav.operate', 'Operate')
+        return t('nav.operate', 'Operate');
       case 'configure':
-        return t('nav.configure', 'Configure')
+        return t('nav.configure', 'Configure');
       case 'system':
-        return t('nav.system', 'System')
+        return t('nav.system', 'System');
       default:
-        return title
+        return title;
     }
-  }
+  };
 
   const getItemLabel = (label: string) => {
     switch (label) {
       case 'Dashboard':
-        return t('nav.dashboard', 'Dashboard')
+        return t('nav.dashboard', 'Dashboard');
       case 'Requests':
-        return t('nav.requests', 'Requests')
+        return t('nav.requests', 'Requests');
       case 'Representatives':
-        return t('nav.representatives', 'Representatives')
+        return t('nav.representatives', 'Representatives');
       case 'Banks':
-        return t('nav.banks', 'Banks')
+        return t('nav.banks', 'Banks');
       case 'Vehicle Settings':
-        return t('nav.vehicleSettings', 'Vehicle Settings')
+        return t('nav.vehicleSettings', 'Vehicle Settings');
       case 'Users':
-        return t('nav.users', 'Users')
+        return t('nav.users', 'Users');
       default:
-        return label
+        return label;
     }
-  }
+  };
 
   const filteredSections = NAV_SECTIONS.map((section) => {
-    if (section.title === 'System' && !isSuperAdmin) return null
-    
+    if (section.title === 'System' && !isSuperAdmin) return null;
+
     const filteredItems = section.items.filter((item) => {
-      if (item.label === 'Banks' && !isSuperAdmin) return false
-      if (item.label === 'Vehicle Settings' && !isSuperAdmin) return false
-      if (item.label === 'Representatives' && !canManageRepresentatives) return false
-      return true
-    })
-    
-    if (filteredItems.length === 0) return null
-    return { ...section, items: filteredItems }
-  }).filter(Boolean) as typeof NAV_SECTIONS
+      if (item.label === 'Banks' && !isSuperAdmin) return false;
+      if (item.label === 'Vehicle Settings' && !isSuperAdmin) return false;
+      if (item.label === 'Representatives' && !canManageRepresentatives)
+        return false;
+      return true;
+    });
+
+    if (filteredItems.length === 0) return null;
+    return { ...section, items: filteredItems };
+  }).filter(Boolean) as typeof NAV_SECTIONS;
 
   const isGroupExpanded = (item: NavItem) => {
-    if (collapsed) return false
+    if (collapsed) return false;
     const isChildActive =
-      pathname === item.to || pathname.startsWith(`${item.to}/`)
-    return expandedGroups[item.to] ?? isChildActive
-  }
+      pathname === item.to || pathname.startsWith(`${item.to}/`);
+    return expandedGroups[item.to] ?? isChildActive;
+  };
 
   const toggleGroup = (item: NavItem) => {
     if (collapsed) {
       setExpandedGroups((prev) => ({
         ...prev,
         [item.to]: true,
-      }))
-      onExpand?.()
-      return
+      }));
+      onExpand?.();
+      return;
     }
-    const currentlyExpanded = isGroupExpanded(item)
+    const currentlyExpanded = isGroupExpanded(item);
     setExpandedGroups((prev) => ({
       ...prev,
       [item.to]: !currentlyExpanded,
-    }))
-  }
+    }));
+  };
 
   const isItemActive = (item: NavItem) => {
-    if (item.end) return pathname === item.to
-    return pathname === item.to || pathname.startsWith(`${item.to}/`)
-  }
+    if (item.end) return pathname === item.to;
+    return pathname === item.to || pathname.startsWith(`${item.to}/`);
+  };
 
   // Recalculates the active element's exact bounding box relative to the nav container
   const updateIndicator = useCallback(() => {
-    const nav = navRef.current
-    if (!nav) return
+    const nav = navRef.current;
+    if (!nav) return;
 
-    const activeEl = nav.querySelector<HTMLElement>('[data-active="true"]')
+    const activeEl = nav.querySelector<HTMLElement>('[data-active="true"]');
     if (!activeEl) {
-      setIndicatorStyle((prev) => (prev.opacity === 0 ? prev : { ...prev, opacity: 0 }))
-      return
+      setIndicatorStyle((prev) =>
+        prev.opacity === 0 ? prev : { ...prev, opacity: 0 },
+      );
+      return;
     }
 
-    const navRect = nav.getBoundingClientRect()
-    const activeRect = activeEl.getBoundingClientRect()
+    const navRect = nav.getBoundingClientRect();
+    const activeRect = activeEl.getBoundingClientRect();
 
     if (activeRect.width === 0 || activeRect.height === 0) {
-      return
+      return;
     }
 
     // Absolute position within the scrollable content of nav
-    const x = activeRect.left - navRect.left + nav.scrollLeft
-    const y = activeRect.top - navRect.top + nav.scrollTop
+    const x = activeRect.left - navRect.left + nav.scrollLeft;
+    const y = activeRect.top - navRect.top + nav.scrollTop;
 
     setIndicatorStyle({
       x,
@@ -159,58 +170,58 @@ function SidebarBody({
       width: activeRect.width,
       height: activeRect.height,
       opacity: 1,
-    })
+    });
 
     if (!indicatorReady) {
       requestAnimationFrame(() => {
-        setIndicatorReady(true)
-      })
+        setIndicatorReady(true);
+      });
     }
-  }, [indicatorReady])
+  }, [indicatorReady]);
 
   // Reposition immediately on route change or expand/collapse and trigger target landing wave
   useLayoutEffect(() => {
-    updateIndicator()
-    setIsLanding(true)
-    const timer = setTimeout(() => setIsLanding(false), 520)
-    return () => clearTimeout(timer)
-  }, [pathname, collapsed, expandedGroups, updateIndicator])
+    updateIndicator();
+    setIsLanding(true);
+    const timer = setTimeout(() => setIsLanding(false), 520);
+    return () => clearTimeout(timer);
+  }, [pathname, collapsed, expandedGroups, updateIndicator]);
 
   // Observe container size mutations (e.g. sidebar collapse transition)
   useEffect(() => {
-    const nav = navRef.current
-    if (!nav) return
+    const nav = navRef.current;
+    if (!nav) return;
 
     const resizeObserver = new ResizeObserver(() => {
-      updateIndicator()
-    })
+      updateIndicator();
+    });
 
-    resizeObserver.observe(nav)
+    resizeObserver.observe(nav);
     if (nav.firstElementChild) {
-      resizeObserver.observe(nav.firstElementChild)
+      resizeObserver.observe(nav.firstElementChild);
     }
 
-    window.addEventListener('resize', updateIndicator)
+    window.addEventListener('resize', updateIndicator);
 
     return () => {
-      resizeObserver.disconnect()
-      window.removeEventListener('resize', updateIndicator)
-    }
-  }, [updateIndicator])
+      resizeObserver.disconnect();
+      window.removeEventListener('resize', updateIndicator);
+    };
+  }, [updateIndicator]);
 
   // Sync smoothly across the full 500ms sliding fluid curve & accordion transitions
   useEffect(() => {
-    const t1 = setTimeout(updateIndicator, 80)
-    const t2 = setTimeout(updateIndicator, 220)
-    const t3 = setTimeout(updateIndicator, 380)
-    const t4 = setTimeout(updateIndicator, 540)
+    const t1 = setTimeout(updateIndicator, 80);
+    const t2 = setTimeout(updateIndicator, 220);
+    const t3 = setTimeout(updateIndicator, 380);
+    const t4 = setTimeout(updateIndicator, 540);
     return () => {
-      clearTimeout(t1)
-      clearTimeout(t2)
-      clearTimeout(t3)
-      clearTimeout(t4)
-    }
-  }, [collapsed, expandedGroups, updateIndicator])
+      clearTimeout(t1);
+      clearTimeout(t2);
+      clearTimeout(t3);
+      clearTimeout(t4);
+    };
+  }, [collapsed, expandedGroups, updateIndicator]);
 
   return (
     <div className="flex h-full flex-col">
@@ -279,7 +290,9 @@ function SidebarBody({
             transitionProperty: indicatorReady
               ? 'transform, width, height, opacity'
               : 'opacity',
-            transitionDuration: indicatorReady ? '500ms, 460ms, 460ms, 200ms' : '200ms',
+            transitionDuration: indicatorReady
+              ? '500ms, 460ms, 460ms, 200ms'
+              : '200ms',
             transitionTimingFunction: indicatorReady
               ? 'cubic-bezier(0.32, 1.14, 0.38, 1), cubic-bezier(0.25, 1, 0.35, 1), cubic-bezier(0.25, 1, 0.35, 1), ease'
               : 'ease',
@@ -306,11 +319,11 @@ function SidebarBody({
               {section.items.map((item) => {
                 if (item.children && item.children.length > 0) {
                   const isChildActive =
-                    pathname === item.to || pathname.startsWith(`${item.to}/`)
-                  const expanded = isGroupExpanded(item)
+                    pathname === item.to || pathname.startsWith(`${item.to}/`);
+                  const expanded = isGroupExpanded(item);
                   const isGroupActive = collapsed
                     ? isChildActive
-                    : !expanded && isChildActive
+                    : !expanded && isChildActive;
 
                   return (
                     <li key={item.to}>
@@ -335,13 +348,18 @@ function SidebarBody({
                                 : 'nav-liquid-item text-neutral-600 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white',
                         )}
                       >
-                        <span className={cn('flex min-w-0 items-center', !collapsed && 'gap-3')}>
+                        <span
+                          className={cn(
+                            'flex min-w-0 items-center',
+                            !collapsed && 'gap-3',
+                          )}
+                        >
                           <item.icon
                             className={cn(
                               'size-4.5 shrink-0 transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]',
                               isChildActive
                                 ? cn(
-                                    'text-emerald-700 dark:text-emerald-400',
+                                    'text-[#c12227] dark:text-red-400',
                                     isLanding && 'scale-110',
                                   )
                                 : 'text-neutral-400 group-hover:text-neutral-700 dark:text-neutral-500 dark:group-hover:text-neutral-200',
@@ -352,7 +370,7 @@ function SidebarBody({
                             <span
                               className={cn(
                                 'truncate',
-                                (isGroupActive || isChildActive)
+                                isGroupActive || isChildActive
                                   ? 'font-semibold text-neutral-950 dark:text-white'
                                   : 'text-neutral-600 group-hover:text-neutral-950 dark:text-neutral-400 dark:group-hover:text-white',
                               )}
@@ -368,7 +386,7 @@ function SidebarBody({
                               'size-3.5 shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
                               expanded && 'rotate-180',
                               isChildActive
-                                ? 'text-emerald-700 dark:text-emerald-400'
+                                ? 'text-[#c12227] dark:text-red-400'
                                 : 'text-neutral-400 group-hover:text-neutral-700 dark:text-neutral-400',
                             )}
                             aria-hidden
@@ -388,12 +406,14 @@ function SidebarBody({
                         <div className="overflow-hidden">
                           <ul className="mt-1 ms-[21px] space-y-0.5 border-s border-hairline ps-3.5 py-0.5">
                             {item.children.map((child, idx) => {
-                              const isChildItemActive = pathname === child.to
+                              const isChildItemActive = pathname === child.to;
                               return (
                                 <li
                                   key={child.to}
                                   style={{
-                                    transitionDelay: expanded ? `${idx * 25}ms` : '0ms',
+                                    transitionDelay: expanded
+                                      ? `${idx * 25}ms`
+                                      : '0ms',
                                   }}
                                   className={cn(
                                     'group/branch relative transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
@@ -408,8 +428,9 @@ function SidebarBody({
                                       'pointer-events-none absolute start-[-14.5px] top-1/2 -translate-x-1/2 rtl:translate-x-1/2 -translate-y-1/2 rounded-full transition-all duration-500 z-10',
                                       isChildItemActive
                                         ? cn(
-                                            'size-2 bg-emerald-600 dark:bg-emerald-400 ring-4 ring-emerald-500/25',
-                                            isLanding && 'ring-6 ring-emerald-500/40 scale-125',
+                                            'size-2 bg-[#e3242c] dark:bg-[#e3242c] ring-4 ring-red-500/25',
+                                            isLanding &&
+                                              'ring-6 ring-red-500/40 scale-125',
                                           )
                                         : 'size-1.5 bg-neutral-300 dark:bg-neutral-600 group-hover/branch:bg-neutral-500',
                                     )}
@@ -418,7 +439,9 @@ function SidebarBody({
                                     to={child.to}
                                     tabIndex={expanded ? 0 : -1}
                                     onClick={onNavigate}
-                                    data-active={isChildItemActive ? 'true' : undefined}
+                                    data-active={
+                                      isChildItemActive ? 'true' : undefined
+                                    }
                                     className={cn(
                                       'group relative z-10 flex min-h-[36px] items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-[13px] font-medium transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-accent/60',
                                       isChildItemActive
@@ -431,7 +454,7 @@ function SidebarBody({
                                         'size-4 shrink-0 transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]',
                                         isChildItemActive
                                           ? cn(
-                                              'text-emerald-700 dark:text-emerald-400',
+                                              'text-[#c12227] dark:text-red-400',
                                               isLanding && 'scale-115',
                                             )
                                           : 'text-neutral-400 group-hover:text-neutral-700 dark:text-neutral-500 dark:group-hover:text-neutral-200',
@@ -450,16 +473,16 @@ function SidebarBody({
                                     </span>
                                   </NavLink>
                                 </li>
-                              )
+                              );
                             })}
                           </ul>
                         </div>
                       </div>
                     </li>
-                  )
+                  );
                 }
 
-                const isActive = isItemActive(item)
+                const isActive = isItemActive(item);
 
                 return (
                   <li key={item.to}>
@@ -482,7 +505,7 @@ function SidebarBody({
                           'size-4.5 shrink-0 transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]',
                           isActive
                             ? cn(
-                                'text-emerald-700 dark:text-emerald-400',
+                                'text-[#c12227] dark:text-red-400',
                                 isLanding && 'scale-110',
                               )
                             : 'text-neutral-400 group-hover:text-neutral-700 dark:text-neutral-500 dark:group-hover:text-neutral-200',
@@ -503,14 +526,19 @@ function SidebarBody({
                       )}
                     </NavLink>
                   </li>
-                )
+                );
               })}
             </ul>
           </div>
         ))}
       </nav>
 
-      <div className={cn('border-t border-hairline/70 space-y-2.5', collapsed ? 'p-3' : 'p-4')}>
+      <div
+        className={cn(
+          'border-t border-hairline/70 space-y-2.5',
+          collapsed ? 'p-3' : 'p-4',
+        )}
+      >
         {isMobileDrawer && !collapsed && (
           <div className="flex items-center justify-between gap-2 pb-1">
             <span className="text-[11px] font-medium text-ink-mute">
@@ -543,7 +571,7 @@ function SidebarBody({
         )}
       </div>
     </div>
-  )
+  );
 }
 
 export function Sidebar({
@@ -589,7 +617,9 @@ export function Sidebar({
         <aside
           className={cn(
             'glass-popover absolute top-0 start-0 h-full w-[min(280px,85vw)] pt-safe pb-safe transition-transform duration-200',
-            mobileOpen ? 'translate-x-0' : '-translate-x-full rtl:translate-x-full',
+            mobileOpen
+              ? 'translate-x-0'
+              : '-translate-x-full rtl:translate-x-full',
           )}
           role="dialog"
           aria-label="Admin navigation"
@@ -606,5 +636,5 @@ export function Sidebar({
         </aside>
       </div>
     </>
-  )
+  );
 }

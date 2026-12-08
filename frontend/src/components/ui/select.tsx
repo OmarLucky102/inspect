@@ -69,8 +69,8 @@ const SIZE_CLASSES: Record<NonNullable<SelectProps['size']>, string> = {
 }
 
 const VARIANT_CLASSES: Record<NonNullable<SelectProps['variant']>, string> = {
-  default: 'border-hairline bg-white/80 dark:bg-white/[0.05] backdrop-blur-xs hover:border-ink/25',
-  subtle: 'glass-subtle hover:border-ink/25',
+  default: 'border-white/[0.09] bg-[#12151d] hover:border-white/20',
+  subtle: 'border-white/[0.08] bg-[#13161e] hover:border-white/20',
 }
 
 /**
