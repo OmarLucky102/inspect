@@ -2,6 +2,7 @@ import type { Icon } from '@phosphor-icons/react'
 import {
   Bank,
   Car,
+  ChartBar,
   ClipboardText,
   IdentificationBadge,
   Palette,
@@ -21,9 +22,12 @@ export interface NavSubItem {
 
 export interface NavItem {
   label: string
+  labelKey: string
   to: string
   icon: Icon
   end?: boolean
+  superAdminOnly?: boolean
+  globalStaffOnly?: boolean
   children?: NavSubItem[]
 }
 
@@ -32,25 +36,106 @@ export interface NavSection {
   items: NavItem[]
 }
 
-// Maps to backend domains: inspection (requests/checklists/representatives),
-// organization (banks), identity (users), vehicle (lookups/settings).
+export const TOP_NAV_ITEMS: NavItem[] = [
+  {
+    label: 'Dashboard',
+    labelKey: 'nav.dashboard',
+    to: '/',
+    icon: SquaresFour,
+    end: true,
+  },
+  {
+    label: 'Requests',
+    labelKey: 'nav.requests',
+    to: '/requests',
+    icon: ClipboardText,
+  },
+  {
+    label: 'Reports',
+    labelKey: 'nav.reports',
+    to: '/reports',
+    icon: ChartBar,
+    superAdminOnly: true,
+  },
+  {
+    label: 'Representatives',
+    labelKey: 'nav.representatives',
+    to: '/representatives',
+    icon: IdentificationBadge,
+    globalStaffOnly: true,
+  },
+  {
+    label: 'Banks',
+    labelKey: 'nav.banks',
+    to: '/banks',
+    icon: Bank,
+    globalStaffOnly: true,
+  },
+  {
+    label: 'Vehicle Settings',
+    labelKey: 'nav.vehicleSettings',
+    to: '/vehicle-settings',
+    icon: Car,
+    globalStaffOnly: true,
+  },
+  {
+    label: 'Users',
+    labelKey: 'nav.users',
+    to: '/users',
+    icon: UsersThree,
+    globalStaffOnly: true,
+  },
+]
+
 export const NAV_SECTIONS: NavSection[] = [
   {
     title: 'Operate',
     items: [
-      { label: 'Dashboard', to: '/', icon: SquaresFour, end: true },
-      { label: 'Requests', to: '/requests', icon: ClipboardText },
-      { label: 'Representatives', to: '/representatives', icon: IdentificationBadge },
+      {
+        label: 'Dashboard',
+        labelKey: 'nav.dashboard',
+        to: '/',
+        icon: SquaresFour,
+        end: true,
+      },
+      {
+        label: 'Requests',
+        labelKey: 'nav.requests',
+        to: '/requests',
+        icon: ClipboardText,
+      },
+      {
+        label: 'Reports',
+        labelKey: 'nav.reports',
+        to: '/reports',
+        icon: ChartBar,
+        superAdminOnly: true,
+      },
+      {
+        label: 'Representatives',
+        labelKey: 'nav.representatives',
+        to: '/representatives',
+        icon: IdentificationBadge,
+        globalStaffOnly: true,
+      },
     ],
   },
   {
     title: 'Configure',
     items: [
-      { label: 'Banks', to: '/banks', icon: Bank },
+      {
+        label: 'Banks',
+        labelKey: 'nav.banks',
+        to: '/banks',
+        icon: Bank,
+        globalStaffOnly: true,
+      },
       {
         label: 'Vehicle Settings',
+        labelKey: 'nav.vehicleSettings',
         to: '/vehicle-settings',
         icon: Car,
+        globalStaffOnly: true,
         children: [
           {
             labelKey: 'vehicleSettings.makesAndModels',
@@ -88,6 +173,14 @@ export const NAV_SECTIONS: NavSection[] = [
   },
   {
     title: 'System',
-    items: [{ label: 'Users', to: '/users', icon: UsersThree }],
+    items: [
+      {
+        label: 'Users',
+        labelKey: 'nav.users',
+        to: '/users',
+        icon: UsersThree,
+        globalStaffOnly: true,
+      },
+    ],
   },
 ]
