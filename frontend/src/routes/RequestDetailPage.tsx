@@ -174,17 +174,17 @@ function RequestDetailContent({
   if (isLoading) {
     return (
       <div className="space-y-4 pb-12 animate-in fade-in-0 duration-200">
-        <div className="flex h-12 w-full items-center justify-between rounded-2xl border border-hairline bg-white px-5 shadow-2xs">
+        <div className="flex h-12 w-full items-center justify-between rounded-2xl border border-hairline bg-[#0d0f14] px-5">
           <div className="flex items-center gap-2">
-            <div className="h-4 w-20 animate-pulse rounded bg-paper" />
+            <div className="h-4 w-20 animate-pulse rounded bg-white/[0.06]" />
             <span className="text-ink-mute/50">/</span>
-            <div className="h-4 w-28 animate-pulse rounded bg-paper" />
+            <div className="h-4 w-28 animate-pulse rounded bg-white/[0.06]" />
             <span className="text-ink-mute/50">/</span>
-            <div className="h-4 w-32 animate-pulse rounded bg-paper" />
+            <div className="h-4 w-32 animate-pulse rounded bg-white/[0.06]" />
           </div>
         </div>
 
-        <div className="flex min-h-[460px] flex-col items-center justify-center rounded-3xl border border-hairline bg-white/70 p-12 text-center shadow-xs">
+        <div className="flex min-h-[460px] flex-col items-center justify-center rounded-2xl border border-hairline bg-[#0d0f14] p-12 text-center">
           <CircleNotch className="size-10 animate-spin text-accent mb-4" />
           <p className="text-sm font-medium text-ink">
             {isArabic

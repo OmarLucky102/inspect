@@ -3,16 +3,14 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import {
   ArrowsClockwise,
-  Buildings,
+  CalendarBlank,
+  FileXls,
   Plus,
-  ShieldCheck,
 } from '@phosphor-icons/react';
 import { useNavigate } from 'react-router-dom';
 import { useWorkspace } from '@/features/workspaces/workspace-context';
 import { BankSelect } from '@/components/ui/bank-select';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { WorkspaceRequiredView } from '@/components/errors/WorkspaceRequiredView';
 import { ErrorView } from '@/components/errors/ErrorView';
 import { parseApiError } from '@/lib/errors/app-error';
@@ -20,12 +18,10 @@ import {
   fetchInspectionAnalytics,
   type InspectionAnalyticsData,
 } from '@/features/inspection-requests/api';
-import { KpiTelemetryGrid } from '@/features/dashboard/components/KpiTelemetryGrid';
-import { OperationalPipelineFlow } from '@/features/dashboard/components/OperationalPipelineFlow';
-import { VolumeTrendChart } from '@/features/dashboard/components/VolumeTrendChart';
-import { WorkflowQueueBoard } from '@/features/dashboard/components/WorkflowQueueBoard';
-import { CategoryDistributionChart } from '@/features/dashboard/components/CategoryDistributionChart';
-import { QualityAndPriorityCard } from '@/features/dashboard/components/QualityAndPriorityCard';
+import { BentoTopMetrics } from '@/features/dashboard/components/BentoTopMetrics';
+import { BentoVolumeAndComparison } from '@/features/dashboard/components/BentoVolumeAndComparison';
+import { BentoActivityHeatmap } from '@/features/dashboard/components/BentoActivityHeatmap';
+import { BentoBottomRow } from '@/features/dashboard/components/BentoBottomRow';
 import { RecentRequestsTable } from '@/features/dashboard/components/RecentRequestsTable';
 import { cn } from '@/lib/cn';
 
@@ -46,6 +42,7 @@ export function DashboardPage() {
 
   const [periodDays, setPeriodDays] = useState<number>(30);
 
+  const isSuperAdmin = user?.role === 'SUPER_ADMIN';
   const isGlobalStaff =
     user?.role === 'SUPER_ADMIN' || user?.role === 'SYSTEM_ADMIN';
 
@@ -128,176 +125,142 @@ export function DashboardPage() {
   }
 
   return (
-    <div className="space-y-6 pb-16 animate-in fade-in-0 duration-300">
-      {/* Top Glass Command Banner & Telemetry Controls */}
-      <Card variant="glass" className="overflow-hidden p-5 sm:p-6">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -top-16 end-10 size-48 rounded-full bg-emerald-500/10 blur-3xl"
-        />
-        <div className="relative flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="accent" dot pulse>
-                <ShieldCheck className="size-3.5" />
-                {t('dashboard.analyticsTag', 'EuroInspect 360 · Analytics')}
-              </Badge>
-
-              {analytics?.scope.isGlobal ? (
-                <Badge variant="purple">
-                  <Buildings className="size-3" />
-                  {t(
-                    'dashboard.allPartnerBanks',
-                    'All Partner Banks (Global Overview)',
-                  )}
-                </Badge>
-              ) : (
-                <Badge variant="sky">
-                  <Buildings className="size-3" />
-                  {analytics?.scope.bankName ||
-                    activeBankObj?.name ||
-                    t('dashboard.selectedBank', 'Selected Bank')}
-                </Badge>
-              )}
-            </div>
-
-            <h2 className="mt-2 text-xl font-bold tracking-tight text-ink sm:text-2xl">
-              {t('dashboard.title', 'Inspection Operations Dashboard')}
-            </h2>
-            <p className="mt-0.5 text-xs text-ink-mute leading-relaxed">
-              {t(
-                'dashboard.subtitle',
-                'Live business intelligence, operational workflow velocity, and market valuation metrics.',
-              )}
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 shrink-0">
-            {isGlobalStaff && banks.length > 0 && (
-              <BankSelect
-                banks={banks}
-                value={selectedBankScope}
-                onChange={(val) => {
-                  setSelectedBankScope(val);
-                  if (val !== 'all') {
-                    setActiveBankId(val);
-                  }
-                }}
-                includeAllOption
-                variant="subtle"
-                size="sm"
-                align="end"
-                headerTitle={t(
-                  'dashboard.filterBankScope',
-                  'Filter by bank scope',
-                )}
-                ariaLabel={t(
-                  'dashboard.filterBankScope',
-                  'Filter by bank scope',
-                )}
-                triggerClassName="w-full sm:w-auto max-w-full sm:max-w-[260px]"
-              />
-            )}
-
-            {/* Period Selector Pills */}
-            <div
-              role="group"
-              aria-label={t('dashboard.periodFilter', 'Time period')}
-              className="glass-subtle flex flex-wrap items-center rounded-xl p-1 text-xs"
-            >
-              {periodOptions.map((opt) => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  onClick={() => setPeriodDays(opt.value)}
-                  aria-pressed={periodDays === opt.value}
-                  className={cn(
-                    'cursor-pointer rounded-lg px-2.5 py-1 font-medium transition-all',
-                    periodDays === opt.value
-                      ? 'bg-white dark:bg-white/15 font-semibold text-ink shadow-2xs'
-                      : 'text-ink-mute hover:text-ink',
-                  )}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-
-            {/* Refresh Button */}
-            <button
-              type="button"
-              onClick={() => void refetch()}
-              disabled={isRefetching}
-              className="glass-subtle inline-flex size-9 cursor-pointer items-center justify-center rounded-xl text-ink-mute transition-all hover:text-ink disabled:opacity-60"
-              title={t('dashboard.refreshAnalytics', 'Refresh analytics data')}
-              aria-label={t(
-                'dashboard.refreshAnalytics',
-                'Refresh analytics data',
-              )}
-            >
-              <ArrowsClockwise
-                className={`size-4 ${isRefetching ? 'animate-spin text-accent' : ''}`}
-              />
-            </button>
-
-            {/* Create Request CTA */}
-            {canCreateRequest && (
-              <Button
-                type="button"
-                size="sm"
-                onClick={() => navigate('/requests/new')}
-                className="text-xs font-semibold"
-              >
-                <Plus className="size-3.5" weight="bold" />
-                <span>{t('dashboard.newRequest', 'New Request')}</span>
-              </Button>
-            )}
+    <div className="space-y-4 pb-16 animate-in fade-in-0 duration-200">
+      {/* Insighta-Style Minimal Top Action Row */}
+      <div className="flex flex-col gap-3 pb-1 lg:flex-row lg:items-center lg:justify-between">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
+              {t('dashboard.title', 'EuroInspect 360 Overview')}
+            </h1>
+            <span className="rounded-full border border-white/[0.09] bg-[#0d0f14] px-2.5 py-0.5 font-mono text-[10px] font-medium text-zinc-300">
+              {analytics?.scope.isGlobal
+                ? t('dashboard.allPartnerBanks', 'All Partner Banks')
+                : analytics?.scope.bankName ||
+                  activeBankObj?.name ||
+                  t('dashboard.selectedBank', 'Selected Bank')}
+            </span>
           </div>
         </div>
-      </Card>
 
-      {/* Top Bento KPI Telemetry Cards */}
-      <KpiTelemetryGrid
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {isGlobalStaff && banks.length > 0 && (
+            <BankSelect
+              banks={banks}
+              value={selectedBankScope}
+              onChange={(val) => {
+                setSelectedBankScope(val);
+                if (val !== 'all') {
+                  setActiveBankId(val);
+                }
+              }}
+              includeAllOption
+              variant="subtle"
+              size="sm"
+              align="end"
+              headerTitle={t(
+                'dashboard.filterBankScope',
+                'Filter by bank scope',
+              )}
+              ariaLabel={t(
+                'dashboard.filterBankScope',
+                'Filter by bank scope',
+              )}
+              triggerClassName="w-full sm:w-auto max-w-full sm:max-w-[240px] rounded-full border-white/[0.09] bg-[#0d0f14]"
+            />
+          )}
+
+          {/* Period Pill Selector */}
+          <div
+            role="group"
+            aria-label={t('dashboard.periodFilter', 'Time period')}
+            className="flex items-center gap-0.5 rounded-full border border-white/[0.09] bg-[#0d0f14] p-1 text-xs"
+          >
+            <CalendarBlank className="ms-2 me-1 size-3.5 text-zinc-400" />
+            {periodOptions.map((opt) => (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() => setPeriodDays(opt.value)}
+                aria-pressed={periodDays === opt.value}
+                className={cn(
+                  'cursor-pointer rounded-full px-3 py-1 font-medium transition-colors',
+                  periodDays === opt.value
+                    ? 'bg-[#ffffff] font-semibold text-[#07080c]'
+                    : 'text-zinc-400 hover:text-white',
+                )}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            disabled={isRefetching}
+            className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full border border-white/[0.09] bg-[#0d0f14] text-zinc-400 transition-colors hover:border-white/25 hover:text-white disabled:opacity-60"
+            title={t('dashboard.refreshAnalytics', 'Refresh analytics data')}
+            aria-label={t(
+              'dashboard.refreshAnalytics',
+              'Refresh analytics data',
+            )}
+          >
+            <ArrowsClockwise
+              className={`size-4 ${isRefetching ? 'animate-spin text-[#e3242c]' : ''}`}
+            />
+          </button>
+
+          {isSuperAdmin && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => navigate('/reports')}
+              className="text-xs font-semibold"
+            >
+              <FileXls className="size-3.5 text-[#e3242c]" weight="bold" />
+              <span>{t('nav.reports', 'Reports')}</span>
+            </Button>
+          )}
+
+          {canCreateRequest && (
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => navigate('/requests/new')}
+              className="text-xs font-semibold"
+            >
+              <Plus className="size-3.5" weight="bold" />
+              <span>{t('dashboard.newRequest', 'New Request')}</span>
+            </Button>
+          )}
+        </div>
+      </div>
+
+      {/* Primary Asymmetric Bento Grid (8-col Left Analytics + 4-col Tall Heatmap) */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <div className="flex flex-col gap-4 lg:col-span-8">
+          <BentoTopMetrics analytics={analytics} isLoading={isLoading} />
+          <BentoVolumeAndComparison
+            analytics={analytics}
+            isLoading={isLoading}
+            isArabic={Boolean(isArabic)}
+          />
+        </div>
+        <div className="lg:col-span-4">
+          <BentoActivityHeatmap analytics={analytics} isLoading={isLoading} />
+        </div>
+      </div>
+
+      {/* Bottom 3-Card Bento Row: Crimson Car Insights + Vehicle Categories + Audit Quality Gauge */}
+      <BentoBottomRow
         analytics={analytics}
         isLoading={isLoading}
         isArabic={Boolean(isArabic)}
       />
 
-      {/* Interactive 5-Stage Operational Pipeline Flow */}
-      <OperationalPipelineFlow
-        overview={analytics?.overview}
-        isLoading={isLoading}
-      />
-
-      {/* Primary Charts Row: Volume Trend + Workflow Queue & Outcomes */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <VolumeTrendChart
-          volumeTrend={analytics?.volumeTrend}
-          isLoading={isLoading}
-          isArabic={Boolean(isArabic)}
-        />
-        <WorkflowQueueBoard
-          statusBreakdown={analytics?.statusBreakdown}
-          overview={analytics?.overview}
-          isLoading={isLoading}
-        />
-      </div>
-
-      {/* Secondary Charts Row: Vehicle Category Distribution + Audit Quality & Priority */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <CategoryDistributionChart
-          categoryDistribution={analytics?.categoryDistribution}
-          isLoading={isLoading}
-          isArabic={Boolean(isArabic)}
-        />
-        <QualityAndPriorityCard
-          checklistPerformance={analytics?.checklistPerformance}
-          priorityDistribution={analytics?.priorityDistribution}
-          isLoading={isLoading}
-        />
-      </div>
-
-      {/* Real-time Operations Feed */}
+      {/* Real-time Vehicles Feed */}
       <RecentRequestsTable
         recentRequests={analytics?.recentRequests}
         isGlobal={Boolean(analytics?.scope.isGlobal)}

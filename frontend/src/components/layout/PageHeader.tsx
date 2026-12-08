@@ -28,14 +28,10 @@ export function PageHeader({
   return (
     <div
       className={cn(
-        'glass-card relative overflow-hidden flex flex-col gap-4 rounded-2xl p-5 sm:flex-row sm:items-center sm:justify-between',
+        'relative overflow-hidden flex flex-col gap-4 rounded-2xl border border-white/[0.08] bg-[#0d0f14] p-5 sm:flex-row sm:items-center sm:justify-between',
         className,
       )}
     >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -top-12 end-8 size-36 rounded-full bg-accent/10 blur-2xl"
-      />
       <div className="relative min-w-0">
         {(kicker || badges) && (
           <div className="mb-1.5 flex flex-wrap items-center gap-2">

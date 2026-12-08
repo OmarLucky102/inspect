@@ -110,7 +110,7 @@ export function WorkflowQueueBoard({
       <CardHeader className="flex flex-col gap-3 border-b border-hairline/70 pb-4">
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-start gap-2.5 min-w-0">
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-emerald-500/20 bg-emerald-500/12 text-emerald-600 dark:text-emerald-400">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-red-500/20 bg-red-500/12 text-[#e3242c] dark:text-red-400">
               <Kanban className="size-4" weight="duotone" />
             </span>
             <div className="min-w-0">

@@ -133,7 +133,7 @@ export function VolumeTrendChart({
               onClick={() => toggleSeries('created')}
               aria-pressed={visibleSeries.created}
               className={cn(
-                'inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-medium backdrop-blur-xs transition-all',
+                'inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors',
                 visibleSeries.created
                   ? 'border-sky-500/35 bg-sky-500/14 text-sky-700 dark:text-sky-300 shadow-[0_0_16px_-6px_rgba(56,189,248,0.5)]'
                   : 'border-hairline bg-transparent text-ink-mute opacity-60 hover:opacity-100',
@@ -151,7 +151,7 @@ export function VolumeTrendChart({
               onClick={() => toggleSeries('approved')}
               aria-pressed={visibleSeries.approved}
               className={cn(
-                'inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-medium backdrop-blur-xs transition-all',
+                'inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors',
                 visibleSeries.approved
                   ? 'border-emerald-500/35 bg-emerald-500/14 text-emerald-700 dark:text-emerald-300 shadow-[0_0_16px_-6px_rgba(16,185,129,0.5)]'
                   : 'border-hairline bg-transparent text-ink-mute opacity-60 hover:opacity-100',

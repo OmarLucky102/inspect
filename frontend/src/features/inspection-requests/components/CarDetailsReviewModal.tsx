@@ -51,24 +51,68 @@ const DEFAULT_TRANSMISSION_OPTIONS: SelectOption[] = [
 
 const DEFAULT_SUNROOF_OPTIONS: SelectOption[] = [
   { value: 'NO_SUNROOF', label: 'بدون فتحة سقف', secondaryLabel: 'No Sunroof' },
-  { value: 'ELECTRIC', label: 'فتحة سقف كهربائية', secondaryLabel: 'Electric Sunroof' },
-  { value: 'PANORAMIC', label: 'فتحة سقف بانورامية', secondaryLabel: 'Panoramic Sunroof' },
-  { value: 'PANORAMIC_MOONROOF', label: 'فتحة سقف بانورامية زجاجية', secondaryLabel: 'Panoramic Moonroof' },
-  { value: 'MANUAL', label: 'فتحة سقف يدوية', secondaryLabel: 'Manual Sunroof' },
-  { value: 'SLIDING', label: 'فتحة سقف منزلقة', secondaryLabel: 'Sliding Sunroof' },
-  { value: 'TILT_AND_SLIDE', label: 'فتحة سقف قابلة للإمالة والانزلاق', secondaryLabel: 'Tilt-and-Slide Sunroof' },
-  { value: 'POP_UP', label: 'فتحة سقف قابلة للرفع', secondaryLabel: 'Pop-up Sunroof' },
+  {
+    value: 'ELECTRIC',
+    label: 'فتحة سقف كهربائية',
+    secondaryLabel: 'Electric Sunroof',
+  },
+  {
+    value: 'PANORAMIC',
+    label: 'فتحة سقف بانورامية',
+    secondaryLabel: 'Panoramic Sunroof',
+  },
+  {
+    value: 'PANORAMIC_MOONROOF',
+    label: 'فتحة سقف بانورامية زجاجية',
+    secondaryLabel: 'Panoramic Moonroof',
+  },
+  {
+    value: 'MANUAL',
+    label: 'فتحة سقف يدوية',
+    secondaryLabel: 'Manual Sunroof',
+  },
+  {
+    value: 'SLIDING',
+    label: 'فتحة سقف منزلقة',
+    secondaryLabel: 'Sliding Sunroof',
+  },
+  {
+    value: 'TILT_AND_SLIDE',
+    label: 'فتحة سقف قابلة للإمالة والانزلاق',
+    secondaryLabel: 'Tilt-and-Slide Sunroof',
+  },
+  {
+    value: 'POP_UP',
+    label: 'فتحة سقف قابلة للرفع',
+    secondaryLabel: 'Pop-up Sunroof',
+  },
 ];
 
 const DEFAULT_SIDE_MIRROR_OPTIONS: SelectOption[] = [
-  { value: 'ELECTRIC', label: 'كهرباء / طي كهربائي', secondaryLabel: 'Electric' },
+  {
+    value: 'ELECTRIC',
+    label: 'كهرباء / طي كهربائي',
+    secondaryLabel: 'Electric',
+  },
   { value: 'MANUAL', label: 'يدوي', secondaryLabel: 'Manual' },
 ];
 
 const DEFAULT_CAR_INTERIOR_OPTIONS: SelectOption[] = [
-  { value: 'FACTORY_PAINT', label: 'فابريكا بالكامل (حالة المصنع)', secondaryLabel: 'Factory Paint' },
-  { value: 'PARTIAL_REPAINT', label: 'رش أجزاء خارجية فقط (دواخل فابريكا)', secondaryLabel: 'Partial Repaint' },
-  { value: 'INTERNAL_REPAINT', label: 'رش داخلي أو تغيير أجزاء', secondaryLabel: 'Internal Repaint' },
+  {
+    value: 'FACTORY_PAINT',
+    label: 'فابريكا بالكامل (حالة المصنع)',
+    secondaryLabel: 'Factory Paint',
+  },
+  {
+    value: 'PARTIAL_REPAINT',
+    label: 'رش أجزاء خارجية فقط (دواخل فابريكا)',
+    secondaryLabel: 'Partial Repaint',
+  },
+  {
+    value: 'INTERNAL_REPAINT',
+    label: 'رش داخلي أو تغيير أجزاء',
+    secondaryLabel: 'Internal Repaint',
+  },
 ];
 
 interface CarDetailsReviewModalProps {
@@ -165,7 +209,7 @@ export const CarDetailsReviewModal: React.FC<CarDetailsReviewModalProps> = ({
     }
     return DEFAULT_TRANSMISSION_OPTIONS.map((opt) => ({
       value: opt.value,
-      label: isArabic ? opt.label : (opt.secondaryLabel || opt.label),
+      label: isArabic ? opt.label : opt.secondaryLabel || opt.label,
       secondaryLabel: isArabic ? opt.secondaryLabel : opt.label,
     }));
   }, [lookups?.transmissionTypes, isArabic]);
@@ -183,7 +227,7 @@ export const CarDetailsReviewModal: React.FC<CarDetailsReviewModalProps> = ({
     }
     return DEFAULT_SUNROOF_OPTIONS.map((opt) => ({
       value: opt.value,
-      label: isArabic ? opt.label : (opt.secondaryLabel || opt.label),
+      label: isArabic ? opt.label : opt.secondaryLabel || opt.label,
       secondaryLabel: isArabic ? opt.secondaryLabel : opt.label,
     }));
   }, [lookups?.sunroofTypes, isArabic]);
@@ -201,7 +245,7 @@ export const CarDetailsReviewModal: React.FC<CarDetailsReviewModalProps> = ({
     }
     return DEFAULT_SIDE_MIRROR_OPTIONS.map((opt) => ({
       value: opt.value,
-      label: isArabic ? opt.label : (opt.secondaryLabel || opt.label),
+      label: isArabic ? opt.label : opt.secondaryLabel || opt.label,
       secondaryLabel: isArabic ? opt.secondaryLabel : opt.label,
     }));
   }, [lookups?.sideMirrorTypes, isArabic]);
@@ -219,7 +263,7 @@ export const CarDetailsReviewModal: React.FC<CarDetailsReviewModalProps> = ({
     }
     return DEFAULT_CAR_INTERIOR_OPTIONS.map((opt) => ({
       value: opt.value,
-      label: isArabic ? opt.label : (opt.secondaryLabel || opt.label),
+      label: isArabic ? opt.label : opt.secondaryLabel || opt.label,
       secondaryLabel: isArabic ? opt.secondaryLabel : opt.label,
     }));
   }, [lookups?.carInteriorTypes, isArabic]);
@@ -236,7 +280,8 @@ export const CarDetailsReviewModal: React.FC<CarDetailsReviewModalProps> = ({
   });
 
   const odometerPhotos = useMemo(
-    () => evidenceMedia.filter((m) => m.checklistItemCode === 'odometer_cluster'),
+    () =>
+      evidenceMedia.filter((m) => m.checklistItemCode === 'odometer_cluster'),
     [evidenceMedia],
   );
 
@@ -258,15 +303,21 @@ export const CarDetailsReviewModal: React.FC<CarDetailsReviewModalProps> = ({
     return cleaned === '' ? NaN : Number(cleaned);
   }, [proposedValue]);
 
-  const isStep3Complete = !isNaN(numericProposedValue) && numericProposedValue > 0;
+  const isStep3Complete =
+    !isNaN(numericProposedValue) && numericProposedValue > 0;
 
   // Selected label helpers for summary card
   const selectedTransmissionLabel = useMemo(() => {
-    return transmissionOptions.find((o) => o.value === transmissionTypeId)?.label || '—';
+    return (
+      transmissionOptions.find((o) => o.value === transmissionTypeId)?.label ||
+      '—'
+    );
   }, [transmissionOptions, transmissionTypeId]);
 
   const selectedSunroofLabel = useMemo(() => {
-    return sunroofOptions.find((o) => o.value === sunroofSpecification)?.label || '—';
+    return (
+      sunroofOptions.find((o) => o.value === sunroofSpecification)?.label || '—'
+    );
   }, [sunroofOptions, sunroofSpecification]);
 
   const selectedSideMirrorsLabel = useMemo(() => {
@@ -274,7 +325,9 @@ export const CarDetailsReviewModal: React.FC<CarDetailsReviewModalProps> = ({
   }, [sideMirrorOptions, sideMirrors]);
 
   const selectedInteriorLabel = useMemo(() => {
-    return carInteriorOptions.find((o) => o.value === carInterior)?.label || '—';
+    return (
+      carInteriorOptions.find((o) => o.value === carInterior)?.label || '—'
+    );
   }, [carInteriorOptions, carInterior]);
 
   // 4. Submit Mutation
@@ -345,7 +398,7 @@ export const CarDetailsReviewModal: React.FC<CarDetailsReviewModalProps> = ({
   };
 
   const handleBack = () => {
-    setCurrentStep((prev) => (Math.max(1, prev - 1) as 1 | 2 | 3));
+    setCurrentStep((prev) => Math.max(1, prev - 1) as 1 | 2 | 3);
   };
 
   const handleSubmit = () => {
@@ -393,7 +446,10 @@ export const CarDetailsReviewModal: React.FC<CarDetailsReviewModalProps> = ({
           side="right"
           onPointerDownOutside={(e) => {
             const target = e.target as HTMLElement | null;
-            if (target?.closest?.('[role="listbox"]') || target?.closest?.('.select-portal-menu')) {
+            if (
+              target?.closest?.('[role="listbox"]') ||
+              target?.closest?.('.select-portal-menu')
+            ) {
               e.preventDefault();
             }
           }}
@@ -404,9 +460,11 @@ export const CarDetailsReviewModal: React.FC<CarDetailsReviewModalProps> = ({
           <SheetHeader className="px-4 py-4 pe-12 sm:px-6 sm:py-5 sm:pe-14 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-neutral-900/50 backdrop-blur-md shrink-0">
             <div className="flex flex-col gap-1 text-start">
               <div className="flex items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-red-500/10 px-2.5 py-0.5 text-xs font-semibold text-[#c12227] dark:text-red-400 border border-red-500/25">
                   <FileCheck2 className="size-3.5" />
-                  {isArabic ? 'معالج مراجعة المواصفات والتقييم' : 'Vehicle Valuation Wizard'}
+                  {isArabic
+                    ? 'معالج مراجعة المواصفات والتقييم'
+                    : 'Vehicle Valuation Wizard'}
                 </span>
                 <span className="text-xs font-mono text-neutral-400">
                   {details.requestNumber}
@@ -435,7 +493,7 @@ export const CarDetailsReviewModal: React.FC<CarDetailsReviewModalProps> = ({
                   className={cn(
                     'flex items-center gap-2.5 rounded-xl p-2 sm:p-2.5 text-left rtl:text-right transition-all duration-200 cursor-pointer border',
                     currentStep === 1
-                      ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-600 dark:text-emerald-400 shadow-xs'
+                      ? 'bg-red-500/10 border-red-500/40 text-[#c12227] dark:text-red-400 shadow-xs'
                       : 'bg-neutral-100/70 dark:bg-neutral-900/40 border-neutral-200 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100',
                   )}
                 >
@@ -443,7 +501,7 @@ export const CarDetailsReviewModal: React.FC<CarDetailsReviewModalProps> = ({
                     className={cn(
                       'flex size-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold transition-all',
                       currentStep === 1
-                        ? 'bg-emerald-600 text-white shadow-xs shadow-emerald-500/30'
+                        ? 'bg-[#e3242c] text-white shadow-xs shadow-red-500/30'
                         : 'bg-neutral-200 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400',
                     )}
                   >
@@ -466,7 +524,7 @@ export const CarDetailsReviewModal: React.FC<CarDetailsReviewModalProps> = ({
                   className={cn(
                     'flex items-center gap-2.5 rounded-xl p-2 sm:p-2.5 text-left rtl:text-right transition-all duration-200 cursor-pointer border',
                     currentStep === 2
-                      ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-600 dark:text-emerald-400 shadow-xs'
+                      ? 'bg-red-500/10 border-red-500/40 text-[#c12227] dark:text-red-400 shadow-xs'
                       : isStep2Complete
                         ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/15'
                         : 'bg-neutral-100/70 dark:bg-neutral-900/40 border-neutral-200 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100',
@@ -476,7 +534,7 @@ export const CarDetailsReviewModal: React.FC<CarDetailsReviewModalProps> = ({
                     className={cn(
                       'flex size-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold transition-all',
                       currentStep === 2
-                        ? 'bg-emerald-600 text-white shadow-xs shadow-emerald-500/30'
+                        ? 'bg-[#e3242c] text-white shadow-xs shadow-red-500/30'
                         : isStep2Complete
                           ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
                           : 'bg-neutral-200 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400',
@@ -516,7 +574,7 @@ export const CarDetailsReviewModal: React.FC<CarDetailsReviewModalProps> = ({
                     !isStep2Complete
                       ? 'opacity-60 cursor-not-allowed bg-neutral-100/40 dark:bg-neutral-900/20 border-neutral-200 dark:border-neutral-800 text-neutral-400'
                       : currentStep === 3
-                        ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-600 dark:text-emerald-400 shadow-xs cursor-pointer'
+                        ? 'bg-red-500/10 border-red-500/40 text-[#c12227] dark:text-red-400 shadow-xs cursor-pointer'
                         : isStep3Complete
                           ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/15 cursor-pointer'
                           : 'bg-neutral-100/70 dark:bg-neutral-900/40 border-neutral-200 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 cursor-pointer',
@@ -526,7 +584,7 @@ export const CarDetailsReviewModal: React.FC<CarDetailsReviewModalProps> = ({
                     className={cn(
                       'flex size-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold transition-all',
                       currentStep === 3
-                        ? 'bg-emerald-600 text-white shadow-xs shadow-emerald-500/30'
+                        ? 'bg-[#e3242c] text-white shadow-xs shadow-red-500/30'
                         : isStep3Complete
                           ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
                           : 'bg-neutral-200 dark:bg-neutral-800 text-neutral-400',
@@ -559,8 +617,10 @@ export const CarDetailsReviewModal: React.FC<CarDetailsReviewModalProps> = ({
                 <div className="flex items-center justify-between">
                   <div>
                     <h3 className="text-base font-bold text-neutral-900 dark:text-white flex items-center gap-2">
-                      <SlidersHorizontal className="size-5 text-emerald-600 dark:text-emerald-400" />
-                      {isArabic ? 'مواصفات وتجهيزات المركبة' : 'Vehicle Specifications & Trim Details'}
+                      <SlidersHorizontal className="size-5 text-[#c12227] dark:text-red-400" />
+                      {isArabic
+                        ? 'مواصفات وتجهيزات المركبة'
+                        : 'Vehicle Specifications & Trim Details'}
                     </h3>
                     <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
                       {isArabic
@@ -568,7 +628,7 @@ export const CarDetailsReviewModal: React.FC<CarDetailsReviewModalProps> = ({
                         : 'Select mechanical and aesthetic vehicle features using standardized system dropdowns.'}
                     </p>
                   </div>
-                  <span className="text-[11px] font-mono text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1 rounded-full border border-emerald-200 dark:border-emerald-800">
+                  <span className="text-[11px] font-mono text-[#c12227] dark:text-red-300 bg-red-50 dark:bg-red-950/40 px-2.5 py-1 rounded-full border border-red-200 dark:border-red-800">
                     {isArabic ? '3 مواصفات عامة' : '3 Standard Specs'}
                   </span>
                 </div>
@@ -666,8 +726,10 @@ export const CarDetailsReviewModal: React.FC<CarDetailsReviewModalProps> = ({
                 <div className="flex items-center justify-between">
                   <div>
                     <h3 className="text-base font-bold text-neutral-900 dark:text-white flex items-center gap-2">
-                      <Gauge className="size-5 text-emerald-600 dark:text-emerald-400" />
-                      {isArabic ? 'مطابقة صور الإثبات وتوثيق العداد والسقف' : 'Evidence Verification & Specifications'}
+                      <Gauge className="size-5 text-[#c12227] dark:text-red-400" />
+                      {isArabic
+                        ? 'مطابقة صور الإثبات وتوثيق العداد والسقف'
+                        : 'Evidence Verification & Specifications'}
                     </h3>
                     <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
                       {isArabic
@@ -688,7 +750,9 @@ export const CarDetailsReviewModal: React.FC<CarDetailsReviewModalProps> = ({
                       <div className="flex items-center justify-between text-xs font-semibold text-neutral-800 dark:text-neutral-200">
                         <span className="flex items-center gap-1.5 text-blue-600 dark:text-blue-400 font-bold">
                           <Gauge className="size-4" />
-                          {isArabic ? 'صورة عداد الكيلومترات' : 'Odometer Cluster Photo'}
+                          {isArabic
+                            ? 'صورة عداد الكيلومترات'
+                            : 'Odometer Cluster Photo'}
                         </span>
                         <span className="text-[10px] font-mono text-neutral-400 bg-neutral-200 dark:bg-neutral-800 px-2 py-0.5 rounded">
                           odometer_cluster
@@ -715,7 +779,9 @@ export const CarDetailsReviewModal: React.FC<CarDetailsReviewModalProps> = ({
                       <div className="flex items-center justify-between">
                         <label className="text-xs font-bold text-neutral-900 dark:text-white flex items-center gap-1.5">
                           <Gauge className="size-3.5 text-emerald-600 dark:text-emerald-400" />
-                          {isArabic ? 'قراءة العداد المعتمدة (كم) *' : 'Verified Mileage (KM) *'}
+                          {isArabic
+                            ? 'قراءة العداد المعتمدة (كم) *'
+                            : 'Verified Mileage (KM) *'}
                         </label>
                         {isStep2Complete && (
                           <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
@@ -734,18 +800,21 @@ export const CarDetailsReviewModal: React.FC<CarDetailsReviewModalProps> = ({
                           placeholder={isArabic ? 'مثال: 45000' : 'e.g. 45000'}
                           value={verifiedMileage}
                           onChange={(e) => setVerifiedMileage(e.target.value)}
-                          className="w-full h-11 px-3.5 text-sm font-bold text-neutral-900 dark:text-white bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-700 rounded-xl outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all"
+                          className="w-full h-11 px-3.5 text-sm font-bold text-neutral-900 dark:text-white bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-700 rounded-xl outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all"
                         />
                         <div className="absolute inset-y-0 end-3.5 flex items-center pointer-events-none text-xs font-bold text-neutral-400">
                           {isArabic ? 'كم' : 'KM'}
                         </div>
                       </div>
 
-                      {verifiedMileage && !isNaN(Number(verifiedMileage)) && Number(verifiedMileage) >= 0 && (
-                        <p className="text-xs font-mono text-emerald-700 dark:text-emerald-300">
-                          {Number(verifiedMileage).toLocaleString()} {isArabic ? 'كيلومتر معتمد' : 'KM verified'}
-                        </p>
-                      )}
+                      {verifiedMileage &&
+                        !isNaN(Number(verifiedMileage)) &&
+                        Number(verifiedMileage) >= 0 && (
+                          <p className="text-xs font-mono text-emerald-700 dark:text-emerald-300">
+                            {Number(verifiedMileage).toLocaleString()}{' '}
+                            {isArabic ? 'كيلومتر معتمد' : 'KM verified'}
+                          </p>
+                        )}
                     </div>
                   </div>
 
@@ -755,7 +824,9 @@ export const CarDetailsReviewModal: React.FC<CarDetailsReviewModalProps> = ({
                       <div className="flex items-center justify-between text-xs font-semibold text-neutral-800 dark:text-neutral-200">
                         <span className="flex items-center gap-1.5 text-purple-600 dark:text-purple-400 font-bold">
                           <Car className="size-4" />
-                          {isArabic ? 'صورة سقف السيارة' : 'Panoramic Roof / Sunroof'}
+                          {isArabic
+                            ? 'صورة سقف السيارة'
+                            : 'Panoramic Roof / Sunroof'}
                         </span>
                         <span className="text-[10px] font-mono text-neutral-400 bg-neutral-200 dark:bg-neutral-800 px-2 py-0.5 rounded">
                           panoramic_roof
@@ -782,7 +853,9 @@ export const CarDetailsReviewModal: React.FC<CarDetailsReviewModalProps> = ({
                       <div className="flex items-center justify-between">
                         <label className="text-xs font-bold text-neutral-900 dark:text-white flex items-center gap-1.5">
                           <Sparkles className="size-3.5 text-purple-600 dark:text-purple-400" />
-                          {isArabic ? 'مواصفة فتحة السقف المعتمدة' : 'Sunroof Specification'}
+                          {isArabic
+                            ? 'مواصفة فتحة السقف المعتمدة'
+                            : 'Sunroof Specification'}
                         </label>
                         {sunroofSpecification && (
                           <span className="text-[11px] font-semibold text-purple-600 dark:text-purple-400 flex items-center gap-1">
@@ -825,8 +898,10 @@ export const CarDetailsReviewModal: React.FC<CarDetailsReviewModalProps> = ({
                 <div className="flex items-center justify-between">
                   <div>
                     <h3 className="text-base font-bold text-neutral-900 dark:text-white flex items-center gap-2">
-                      <Banknote className="size-5 text-emerald-600 dark:text-emerald-400" />
-                      {isArabic ? 'التقييم السوقي والقرار النهائي' : 'Proposed Market Valuation & Reviewer Decision'}
+                      <Banknote className="size-5 text-[#c12227] dark:text-red-400" />
+                      {isArabic
+                        ? 'التقييم السوقي والقرار النهائي'
+                        : 'Proposed Market Valuation & Reviewer Decision'}
                     </h3>
                     <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
                       {isArabic
@@ -837,11 +912,13 @@ export const CarDetailsReviewModal: React.FC<CarDetailsReviewModalProps> = ({
                 </div>
 
                 {/* Proposed Market Value Card */}
-                <div className="rounded-2xl border-2 border-emerald-500/20 bg-emerald-500/5 dark:bg-emerald-950/20 p-5 space-y-3">
+                <div className="rounded-2xl border-2 border-red-500/20 bg-red-500/5 dark:bg-red-950/20 p-5 space-y-3">
                   <div className="flex items-center justify-between">
                     <label className="text-xs font-bold text-neutral-900 dark:text-white flex items-center gap-2">
-                      <Banknote className="size-4 text-emerald-600 dark:text-emerald-400" />
-                      {isArabic ? 'القيمة السوقية المقترحة (جنيه مصري) *' : 'Proposed Market Value (EGP) *'}
+                      <Banknote className="size-4 text-[#c12227] dark:text-red-400" />
+                      {isArabic
+                        ? 'القيمة السوقية المقترحة (جنيه مصري) *'
+                        : 'Proposed Market Value (EGP) *'}
                     </label>
                     {isStep3Complete && (
                       <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
@@ -860,7 +937,7 @@ export const CarDetailsReviewModal: React.FC<CarDetailsReviewModalProps> = ({
                       placeholder={isArabic ? 'مثال: 750000' : 'e.g. 750000'}
                       value={proposedValue}
                       onChange={(e) => setProposedValue(e.target.value)}
-                      className="w-full h-12 px-4 text-base font-bold text-neutral-900 dark:text-white bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-700 rounded-xl outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all"
+                      className="w-full h-12 px-4 text-base font-bold text-neutral-900 dark:text-white bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-700 rounded-xl outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all"
                     />
                     <div className="absolute inset-y-0 end-4 flex items-center pointer-events-none text-xs font-bold text-neutral-400">
                       {isArabic ? 'ج.م' : 'EGP'}
@@ -879,7 +956,9 @@ export const CarDetailsReviewModal: React.FC<CarDetailsReviewModalProps> = ({
                 <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900/30 p-5 space-y-2">
                   <label className="text-xs font-semibold text-neutral-800 dark:text-neutral-200 flex items-center gap-1.5">
                     <FileText className="size-3.5 text-neutral-500" />
-                    {isArabic ? 'ملاحظات وتوجيهات المراجع (اختياري)' : 'Reviewer Notes & Rationale (Optional)'}
+                    {isArabic
+                      ? 'ملاحظات وتوجيهات المراجع (اختياري)'
+                      : 'Reviewer Notes & Rationale (Optional)'}
                   </label>
                   <textarea
                     rows={3}
@@ -890,58 +969,78 @@ export const CarDetailsReviewModal: React.FC<CarDetailsReviewModalProps> = ({
                     }
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm text-neutral-900 dark:text-white bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-700 rounded-xl outline-none focus:border-emerald-500 transition-all resize-none"
+                    className="w-full px-3.5 py-2.5 text-sm text-neutral-900 dark:text-white bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-700 rounded-xl outline-none focus:border-red-500 transition-all resize-none"
                   />
                 </div>
 
                 {/* Review Summary Breakdown */}
                 <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-neutral-100/60 dark:bg-neutral-900/60 p-5 space-y-3">
                   <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-                    <ClipboardCheck className="size-4 text-emerald-600 dark:text-emerald-400" />
-                    {isArabic ? 'ملخص مراجعة المركبة والتقييم' : 'Review Summary Breakdown'}
+                    <ClipboardCheck className="size-4 text-[#c12227] dark:text-red-400" />
+                    {isArabic
+                      ? 'ملخص مراجعة المركبة والتقييم'
+                      : 'Review Summary Breakdown'}
                   </div>
 
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-neutral-200 dark:border-neutral-800">
                     <div>
-                      <p className="text-[11px] text-neutral-400">{isArabic ? 'المركبة' : 'Vehicle'}</p>
+                      <p className="text-[11px] text-neutral-400">
+                        {isArabic ? 'المركبة' : 'Vehicle'}
+                      </p>
                       <p className="text-xs font-semibold text-neutral-900 dark:text-white truncate">
                         {vehicleName}
                       </p>
                     </div>
                     <div>
-                      <p className="text-[11px] text-neutral-400">{isArabic ? 'قراءة العداد' : 'Mileage'}</p>
+                      <p className="text-[11px] text-neutral-400">
+                        {isArabic ? 'قراءة العداد' : 'Mileage'}
+                      </p>
                       <p className="text-xs font-semibold text-neutral-900 dark:text-white">
-                        {isStep2Complete ? `${Number(verifiedMileage).toLocaleString()} KM` : '—'}
+                        {isStep2Complete
+                          ? `${Number(verifiedMileage).toLocaleString()} KM`
+                          : '—'}
                       </p>
                     </div>
                     <div>
-                      <p className="text-[11px] text-neutral-400">{isArabic ? 'السقف (الخطوة 2)' : 'Sunroof (Step 2)'}</p>
+                      <p className="text-[11px] text-neutral-400">
+                        {isArabic ? 'السقف (الخطوة 2)' : 'Sunroof (Step 2)'}
+                      </p>
                       <p className="text-xs font-semibold text-neutral-900 dark:text-white truncate">
                         {selectedSunroofLabel}
                       </p>
                     </div>
                     <div>
-                      <p className="text-[11px] text-neutral-400">{isArabic ? 'ناقل الحركة' : 'Transmission'}</p>
+                      <p className="text-[11px] text-neutral-400">
+                        {isArabic ? 'ناقل الحركة' : 'Transmission'}
+                      </p>
                       <p className="text-xs font-semibold text-neutral-900 dark:text-white truncate">
                         {selectedTransmissionLabel}
                       </p>
                     </div>
                     <div>
-                      <p className="text-[11px] text-neutral-400">{isArabic ? 'المرايات' : 'Mirrors'}</p>
+                      <p className="text-[11px] text-neutral-400">
+                        {isArabic ? 'المرايات' : 'Mirrors'}
+                      </p>
                       <p className="text-xs font-semibold text-neutral-900 dark:text-white truncate">
                         {selectedSideMirrorsLabel}
                       </p>
                     </div>
                     <div>
-                      <p className="text-[11px] text-neutral-400">{isArabic ? 'الدواخل' : 'Interior'}</p>
+                      <p className="text-[11px] text-neutral-400">
+                        {isArabic ? 'الدواخل' : 'Interior'}
+                      </p>
                       <p className="text-xs font-semibold text-neutral-900 dark:text-white truncate">
                         {selectedInteriorLabel}
                       </p>
                     </div>
                     <div className="col-span-2">
-                      <p className="text-[11px] text-neutral-400">{isArabic ? 'القيمة المقترحة' : 'Proposed Value'}</p>
+                      <p className="text-[11px] text-neutral-400">
+                        {isArabic ? 'القيمة المقترحة' : 'Proposed Value'}
+                      </p>
                       <p className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                        {isStep3Complete ? `${Number(proposedValue).toLocaleString()} EGP` : '—'}
+                        {isStep3Complete
+                          ? `${Number(proposedValue).toLocaleString()} EGP`
+                          : '—'}
                       </p>
                     </div>
                   </div>
@@ -979,7 +1078,11 @@ export const CarDetailsReviewModal: React.FC<CarDetailsReviewModalProps> = ({
                   onClick={handleNext}
                   className="gap-1.5 text-xs px-5"
                 >
-                  <span>{isArabic ? 'المتابعة للعداد والسقف' : 'Continue to Mileage & Sunroof'}</span>
+                  <span>
+                    {isArabic
+                      ? 'المتابعة للعداد والسقف'
+                      : 'Continue to Mileage & Sunroof'}
+                  </span>
                   <ChevronRight className="size-4 rtl:rotate-180" />
                 </Button>
               )}
@@ -991,7 +1094,11 @@ export const CarDetailsReviewModal: React.FC<CarDetailsReviewModalProps> = ({
                   onClick={handleNext}
                   className="gap-1.5 text-xs px-5"
                 >
-                  <span>{isArabic ? 'المتابعة للتقييم النهائي' : 'Continue to Valuation'}</span>
+                  <span>
+                    {isArabic
+                      ? 'المتابعة للتقييم النهائي'
+                      : 'Continue to Valuation'}
+                  </span>
                   <ChevronRight className="size-4 rtl:rotate-180" />
                 </Button>
               )}
@@ -999,7 +1106,7 @@ export const CarDetailsReviewModal: React.FC<CarDetailsReviewModalProps> = ({
               {currentStep === 3 && (
                 <GlassButton
                   type="button"
-                  intent="emerald"
+                  intent="primary"
                   onClick={handleSubmit}
                   disabled={submitMutation.isPending || !isStep3Complete}
                   className="rounded-xl px-6 font-semibold flex items-center gap-2 text-xs"
@@ -1012,7 +1119,11 @@ export const CarDetailsReviewModal: React.FC<CarDetailsReviewModalProps> = ({
                   ) : (
                     <>
                       <Check className="size-4 stroke-[2.5]" />
-                      <span>{isArabic ? 'حفظ واعتماد التقييم' : 'Submit & Approve Valuation'}</span>
+                      <span>
+                        {isArabic
+                          ? 'حفظ واعتماد التقييم'
+                          : 'Submit & Approve Valuation'}
+                      </span>
                     </>
                   )}
                 </GlassButton>

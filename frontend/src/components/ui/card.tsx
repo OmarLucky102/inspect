@@ -18,7 +18,7 @@ export function Card({
         variant === 'glass' && 'glass-card',
         variant === 'interactive' && 'glass-card glass-card-hover',
         variant === 'subtle' && 'glass-subtle',
-        variant === 'solid' && 'border border-hairline bg-white dark:bg-[#121826] shadow-xs',
+        variant === 'solid' && 'border border-white/[0.08] bg-[#0d0f14]',
         className,
       )}
       {...props}

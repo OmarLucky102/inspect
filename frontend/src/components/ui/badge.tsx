@@ -8,7 +8,7 @@ const badgeVariants = cva(
     variants: {
       variant: {
         default:
-          'border-hairline bg-paper/70 text-ink-soft backdrop-blur-xs',
+          'border-hairline bg-[#13161e] text-ink-soft',
         accent:
           'border-accent/25 bg-accent/10 text-accent',
         emerald:

@@ -32,7 +32,7 @@ export function VehicleSettingsOverview() {
       sub: t('vehicleSettings.totalModels', 'Sub-models'),
       value: stats?.totalModels ?? 0,
       icon: SquaresFour,
-      tint: 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/12',
+      tint: 'text-[#e3242c] dark:text-red-400 bg-red-500/12',
     },
     {
       label: t('vehicleSettings.categories', 'Categories'),
@@ -74,7 +74,9 @@ export function VehicleSettingsOverview() {
               <span className="text-[11px] font-mono tracking-wider uppercase truncate">
                 {item.label}
               </span>
-              <span className={`flex size-7 shrink-0 items-center justify-center rounded-lg ${item.tint}`}>
+              <span
+                className={`flex size-7 shrink-0 items-center justify-center rounded-lg ${item.tint}`}
+              >
                 <Icon className="size-3.5" weight="duotone" />
               </span>
             </div>

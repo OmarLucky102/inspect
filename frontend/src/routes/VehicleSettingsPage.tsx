@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { useParams } from 'react-router-dom';
+import { NavLink, useParams } from 'react-router-dom';
 import {
   ShieldCheck,
   Car,
@@ -8,6 +8,7 @@ import {
   Shapes,
   Sun,
 } from '@phosphor-icons/react';
+import { cn } from '@/lib/cn';
 import { useWorkspace } from '@/features/workspaces/workspace-context';
 import { ErrorView } from '@/components/errors/ErrorView';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -113,6 +114,33 @@ export function VehicleSettingsPage() {
           'Manage car makes (brands), models, trims (الفئات), categories (فئات الهيكل), sunroof specifications (فتحة السقف), and colors.',
         )}
       />
+
+      {/* Section Tab Switcher */}
+      <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-white/[0.08] bg-[#0d0f14] p-1.5">
+        {(Object.keys(sectionMeta) as VehicleSettingsSection[]).map((key) => {
+          const meta = sectionMeta[key];
+          const Icon = meta.icon;
+          const isCurrent = activeSection === key;
+          return (
+            <NavLink
+              key={key}
+              to={`/vehicle-settings/${key}`}
+              className={cn(
+                'inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs transition-colors',
+                isCurrent
+                  ? 'bg-[#ffffff] font-semibold text-[#07080c]'
+                  : 'font-medium text-zinc-400 hover:bg-white/[0.05] hover:text-white',
+              )}
+            >
+              <Icon
+                className={cn('size-3.5', isCurrent ? 'text-[#e3242c]' : 'text-zinc-400')}
+                weight={isCurrent ? 'fill' : 'regular'}
+              />
+              <span>{meta.label}</span>
+            </NavLink>
+          );
+        })}
+      </div>
 
       {/* Overview Stats */}
       <VehicleSettingsOverview />

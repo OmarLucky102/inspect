@@ -504,7 +504,7 @@ export function RequestDetailModal({
   const availableActions: Array<{
     status?: string;
     label: string;
-    intent?: 'emerald' | 'amber' | 'rose' | 'neutral';
+    intent?: 'primary' | 'emerald' | 'amber' | 'rose' | 'neutral';
     icon?: React.ReactNode;
     action?: () => void;
   }> = [];
@@ -542,7 +542,7 @@ export function RequestDetailModal({
         availableActions.push({
           status: 'PENDING',
           label: isArabic ? 'إعادة تقديم الطلب' : 'Resubmit Request',
-          intent: 'emerald',
+          intent: 'primary',
           icon: <CheckCircle className="size-3" weight="bold" />,
         });
       }
@@ -551,7 +551,7 @@ export function RequestDetailModal({
       if (canAssign) {
         availableActions.push({
           label: isArabic ? 'تعيين مندوب' : 'Assign Representative',
-          intent: 'emerald',
+          intent: 'primary',
           icon: <UserPlus className="size-3" weight="bold" />,
           action: () => setIsAssigning(true),
         });
@@ -570,7 +570,7 @@ export function RequestDetailModal({
         availableActions.push({
           status: 'IN_PROGRESS',
           label: isArabic ? 'بدء الفحص الميداني' : 'Start Inspection',
-          intent: 'emerald',
+          intent: 'primary',
           icon: <ShieldCheck className="size-3" weight="bold" />,
         });
       }
@@ -596,7 +596,7 @@ export function RequestDetailModal({
         availableActions.push({
           status: 'UNDER_REVIEW',
           label: isArabic ? 'إرسال لمراجعة التقييم' : 'Submit for Review',
-          intent: 'emerald',
+          intent: 'primary',
           icon: <CheckCircle className="size-3" weight="bold" />,
         });
       }
@@ -627,7 +627,7 @@ export function RequestDetailModal({
           label: isArabic
             ? 'إضافة مواصفات السيارة والتقييم'
             : 'Add Car Details & Pricing',
-          intent: 'emerald',
+          intent: 'primary',
           icon: <Car className="size-3" weight="bold" />,
           action: () => setIsCarDetailsModalOpen(true),
         });
@@ -970,7 +970,7 @@ export function RequestDetailModal({
                   <GlassButton
                     key={act.label + idx}
                     size="sm"
-                    intent={act.intent ?? 'emerald'}
+                    intent={act.intent ?? 'primary'}
                     icon={act.icon}
                     trailingIcon={
                       <ArrowRight className="size-3 rtl:rotate-180" />
@@ -1061,7 +1061,7 @@ export function RequestDetailModal({
                     <div className="rounded-xl border border-hairline bg-white p-4 sm:p-5 shadow-2xs">
                       <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-hairline pb-4">
                         <div className="flex items-center gap-2">
-                          <span className="flex size-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600">
+                          <span className="flex size-8 items-center justify-center rounded-lg bg-red-500/12 text-[#c12227] dark:text-red-400">
                             <ShieldCheck className="size-4" />
                           </span>
                           <div>
@@ -1220,14 +1220,14 @@ export function RequestDetailModal({
                       {/* Report Download Strip: Available in COMPLETED or APPROVED once details & pricing are submitted */}
                       {(details.currentStatus === 'APPROVED' ||
                         details.currentStatus === 'COMPLETED') && (
-                        <div className="mt-4 flex items-center justify-between rounded-xl bg-emerald-500/5 border border-emerald-300/50 p-4">
+                        <div className="mt-4 flex items-center justify-between rounded-xl bg-red-500/6 border border-red-500/25 p-4">
                           <div>
-                            <p className="text-xs font-semibold text-emerald-900">
+                            <p className="text-xs font-semibold text-ink">
                               {isArabic
                                 ? 'تقرير الفحص الرسمي ثنائي اللغة جاهز'
                                 : 'Official Bilingual Inspection Report Ready'}
                             </p>
-                            <p className="text-[11px] text-emerald-700">
+                            <p className="text-[11px] text-ink-soft">
                               {details.currentStatus === 'APPROVED'
                                 ? isArabic
                                   ? 'تمت الموافقة النهائية. تقرير فحص يورو إنسبكت 360 متاح للتحميل الآن.'
@@ -2054,7 +2054,7 @@ export function RequestDetailModal({
                             details.currentStatus === 'ASSIGNED') && (
                             <GlassButton
                               size="sm"
-                              intent="emerald"
+                              intent="primary"
                               icon={
                                 <UserPlus className="size-3" weight="bold" />
                               }

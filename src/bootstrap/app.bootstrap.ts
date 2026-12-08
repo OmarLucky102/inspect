@@ -27,6 +27,12 @@ export function setupMiddlewares(app: INestApplication): void {
       'X-Requested-With',
       'Accept',
     ],
+    exposedHeaders: [
+      'Content-Disposition',
+      'X-Report-Id',
+      'X-System-Id',
+      'X-Report-Row-Count',
+    ],
   });
   // Logger is handled globally by nestjs-pino (SharedModule → AppLoggerModule)
   // we will add rate limiting, and other middlewares here later

@@ -621,7 +621,7 @@ export function InspectionPhotoChecklistTab({
 
             <GlassButton
               type="button"
-              intent="emerald"
+              intent="primary"
               icon={
                 isSubmittingFinal ? (
                   <CircleNotch className="size-3 animate-spin" />

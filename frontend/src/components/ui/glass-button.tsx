@@ -6,7 +6,7 @@ import { cn } from '@/lib/cn';
 import { GLASS_INTENT_VARIANTS, GLASS_INTERACTIVE_BASE } from './button-styles';
 
 export const glassButtonVariants = cva(
-  `${GLASS_INTERACTIVE_BASE} font-bold hover:scale-[1.03] shadow-md text-slate-900 dark:text-white`,
+  `${GLASS_INTERACTIVE_BASE} font-semibold text-white`,
   {
     variants: {
       intent: GLASS_INTENT_VARIANTS,
@@ -17,22 +17,24 @@ export const glassButtonVariants = cva(
       },
     },
     defaultVariants: {
-      intent: 'emerald',
+      intent: 'primary',
       size: 'md',
     },
   },
 );
 
 export const glassIconBubbleVariants: Record<string, string> = {
-  emerald: 'bg-gradient-to-tr from-emerald-500 to-teal-400 text-white shadow-sm',
-  primary: 'bg-gradient-to-tr from-emerald-500 to-teal-400 text-white shadow-sm',
+  emerald:
+    'bg-gradient-to-tr from-emerald-500 to-teal-400 text-white shadow-sm',
+  primary: 'bg-gradient-to-tr from-[#c12227] to-[#e3242c] text-white shadow-sm',
   amber: 'bg-gradient-to-tr from-amber-500 to-orange-400 text-white shadow-sm',
   rose: 'bg-gradient-to-tr from-rose-500 to-pink-500 text-white shadow-sm',
   neutral: 'bg-gradient-to-tr from-slate-600 to-slate-400 text-white shadow-sm',
 };
 
 export interface GlassButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
+  extends
+    React.ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof glassButtonVariants> {
   asChild?: boolean;
   /** Optional icon to render inside the signature glowing bubble */
@@ -47,7 +49,7 @@ export const GlassButton = forwardRef<HTMLButtonElement, GlassButtonProps>(
   (
     {
       className,
-      intent = 'emerald',
+      intent = 'primary',
       size = 'md',
       asChild = false,
       icon,
@@ -59,7 +61,7 @@ export const GlassButton = forwardRef<HTMLButtonElement, GlassButtonProps>(
     },
     ref,
   ) => {
-    const activeIntent = intent || 'emerald';
+    const activeIntent = intent || 'primary';
 
     if (asChild) {
       return (
@@ -74,7 +76,7 @@ export const GlassButton = forwardRef<HTMLButtonElement, GlassButtonProps>(
     }
 
     const bubbleClass =
-      glassIconBubbleVariants[activeIntent] || glassIconBubbleVariants.emerald;
+      glassIconBubbleVariants[activeIntent] || glassIconBubbleVariants.primary;
 
     return (
       <button
@@ -105,7 +107,7 @@ export const GlassButton = forwardRef<HTMLButtonElement, GlassButtonProps>(
         )}
 
         {showChevron && (
-          <ChevronRight className="size-3.5 relative z-10 text-slate-600 dark:text-neutral-400 group-hover:text-slate-900 dark:group-hover:text-emerald-400 transition-colors group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 rtl:rotate-180 shrink-0" />
+          <ChevronRight className="size-3.5 relative z-10 text-slate-600 dark:text-neutral-400 group-hover:text-slate-900 dark:group-hover:text-red-400 transition-colors group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 rtl:rotate-180 shrink-0" />
         )}
       </button>
     );

@@ -14,6 +14,7 @@ import { RepresentativesPage } from './routes/RepresentativesPage'
 import { UsersPage } from './routes/UsersPage'
 import { VehicleSettingsPage } from './routes/VehicleSettingsPage'
 import { ProfilePage } from './routes/ProfilePage'
+import { ReportsPage } from './routes/ReportsPage'
 import { ErrorPage } from './routes/ErrorPage'
 
 function LoginRoute() {
@@ -49,6 +50,7 @@ export default function App() {
         <Route path="vehicle-settings" element={<Navigate to="/vehicle-settings/makes" replace />} />
         <Route path="vehicle-settings/:tab" element={<VehicleSettingsPage />} />
         <Route path="users" element={<UsersPage />} />
+        <Route path="reports" element={<ReportsPage />} />
         <Route path="profile" element={<ProfilePage />} />
         <Route path="error" element={<ErrorPage />} />
         <Route path="*" element={<ErrorPage status={404} />} />

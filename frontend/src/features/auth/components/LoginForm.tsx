@@ -70,7 +70,7 @@ export function LoginForm() {
       {serverError && (
         <div
           role="alert"
-          className="mb-3 flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-950/60 p-2.5 text-xs leading-snug text-red-200 backdrop-blur-md shadow-lg"
+          className="mb-3 flex items-start gap-2 rounded-xl border border-[#e3242c]/35 bg-[#e3242c]/12 p-2.5 text-xs leading-snug text-red-200"
         >
           <WarningCircle className="mt-0.5 size-3.5 shrink-0 text-red-400" aria-hidden />
           <p>{serverError}</p>
@@ -84,7 +84,7 @@ export function LoginForm() {
           </Label>
           <div className="relative flex items-center">
             <Envelope
-              className="pointer-events-none absolute start-3 z-10 size-4 text-zinc-500 dark:text-zinc-400 transition-colors peer-focus:text-emerald-600 dark:peer-focus:text-emerald-400"
+              className="pointer-events-none absolute start-3 z-10 size-4 text-zinc-500 dark:text-zinc-400 transition-colors peer-focus:text-[#c12227] dark:peer-focus:text-red-400"
               aria-hidden
             />
             <Input
@@ -95,7 +95,7 @@ export function LoginForm() {
               placeholder={t('auth.workEmailPlaceholder', 'admin@euroassist.com')}
               aria-invalid={Boolean(errors.email)}
               aria-describedby={errors.email ? 'email-error' : undefined}
-              className="peer h-9.5 sm:h-10 w-full rounded-xl border border-zinc-200 dark:border-white/15 bg-white dark:bg-[#121620] ps-9.5 pe-3 text-sm font-medium text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 caret-emerald-600 dark:caret-emerald-400 shadow-xs transition-all hover:border-zinc-300 dark:hover:border-white/25 focus:border-emerald-500 dark:focus:border-emerald-400 focus:bg-white dark:focus:bg-[#121620] focus:ring-2 focus:ring-emerald-500/20 dark:focus:ring-emerald-400/20"
+              className="peer h-9.5 sm:h-10 w-full rounded-xl border border-zinc-200 dark:border-white/15 bg-white dark:bg-[#121620] ps-9.5 pe-3 text-sm font-medium text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 caret-[#e3242c] dark:caret-red-400 shadow-xs transition-all hover:border-zinc-300 dark:hover:border-white/25 focus:border-red-500 dark:focus:border-red-400 focus:bg-white dark:focus:bg-[#121620] focus:ring-2 focus:ring-red-500/20 dark:focus:ring-red-400/20"
               {...register('email')}
             />
           </div>
@@ -114,7 +114,7 @@ export function LoginForm() {
           </div>
           <div className="relative flex items-center">
             <LockKey
-              className="pointer-events-none absolute start-3 z-10 size-4 text-zinc-500 dark:text-zinc-400 transition-colors peer-focus:text-emerald-600 dark:peer-focus:text-emerald-400"
+              className="pointer-events-none absolute start-3 z-10 size-4 text-zinc-500 dark:text-zinc-400 transition-colors peer-focus:text-[#c12227] dark:peer-focus:text-red-400"
               aria-hidden
             />
             <Input
@@ -125,7 +125,7 @@ export function LoginForm() {
               placeholder={t('auth.passwordPlaceholder', 'Minimum 8 characters')}
               aria-invalid={Boolean(errors.password)}
               aria-describedby={errors.password ? 'password-error' : undefined}
-              className="peer h-9.5 sm:h-10 w-full rounded-xl border border-zinc-200 dark:border-white/15 bg-white dark:bg-[#121620] ps-9.5 pe-9.5 text-sm font-medium text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 caret-emerald-600 dark:caret-emerald-400 shadow-xs transition-all hover:border-zinc-300 dark:hover:border-white/25 focus:border-emerald-500 dark:focus:border-emerald-400 focus:bg-white dark:focus:bg-[#121620] focus:ring-2 focus:ring-emerald-500/20 dark:focus:ring-emerald-400/20"
+              className="peer h-9.5 sm:h-10 w-full rounded-xl border border-zinc-200 dark:border-white/15 bg-white dark:bg-[#121620] ps-9.5 pe-9.5 text-sm font-medium text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 caret-[#e3242c] dark:caret-red-400 shadow-xs transition-all hover:border-zinc-300 dark:hover:border-white/25 focus:border-red-500 dark:focus:border-red-400 focus:bg-white dark:focus:bg-[#121620] focus:ring-2 focus:ring-red-500/20 dark:focus:ring-red-400/20"
               {...register('password')}
             />
             <button
@@ -155,7 +155,7 @@ export function LoginForm() {
         size="md"
         disabled={mutation.isPending}
         className={cn(
-          'mt-3.5 sm:mt-4 h-10 w-full cursor-pointer rounded-xl border border-emerald-400/30 bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-500 text-sm font-medium text-white shadow-[0_10px_24px_-6px_rgba(16,185,129,0.4)] transition-all hover:from-emerald-500 hover:to-teal-400 hover:shadow-[0_12px_28px_-6px_rgba(16,185,129,0.55)] active:scale-[0.99]',
+          'mt-4 h-10 w-full cursor-pointer rounded-xl bg-[#e3242c] text-sm font-semibold text-white transition-colors hover:bg-[#c12227] active:scale-[0.99]',
           mutation.isPending && 'opacity-80'
         )}
       >
@@ -173,7 +173,7 @@ export function LoginForm() {
       </Button>
 
       <div className="mt-2.5 sm:mt-3 flex items-center justify-center gap-1.5 font-mono text-[10px] tracking-wide text-white/45">
-        <span className="size-1.5 rounded-full bg-emerald-400/80 animate-pulse" />
+        <span className="size-1.5 rounded-full bg-red-400/80 animate-pulse" />
         <span>{t('auth.secureSession', 'SECURE SESSION · HTTPONLY REFRESH ROTATION')}</span>
       </div>
     </form>

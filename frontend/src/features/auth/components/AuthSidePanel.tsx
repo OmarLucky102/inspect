@@ -32,7 +32,7 @@ export function AuthSidePanel() {
     <aside className="vignette relative hidden overflow-hidden bg-ink text-white lg:flex lg:flex-col lg:justify-between lg:p-10 xl:p-12">
       <div className="tech-grid absolute inset-0" aria-hidden />
       <div
-        className="absolute inset-0 bg-[radial-gradient(90%_70%_at_80%_10%,rgba(14,107,78,0.5),transparent_60%)]"
+        className="absolute inset-0 bg-[radial-gradient(90%_70%_at_80%_10%,rgba(227,36,44,0.42),transparent_60%)]"
         aria-hidden
       />
 
