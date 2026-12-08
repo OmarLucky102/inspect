@@ -82,8 +82,8 @@ export function RecentRequestsTable({
   }, [recentRequests, searchTerm, quickFilter])
 
   return (
-    <Card variant="glass" className="overflow-hidden">
-      <CardHeader className="flex flex-col gap-3 border-b border-hairline/70 pb-4 lg:flex-row lg:items-center lg:justify-between">
+    <Card className="overflow-hidden rounded-3xl border border-white/[0.08] bg-[#0d0f14]">
+      <CardHeader className="flex flex-col gap-3 border-b border-white/[0.07] pb-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <CardTitle>
             {t('dashboard.recentRequests', 'Recent Inspection Requests')}
@@ -132,8 +132,8 @@ export function RecentRequestsTable({
                 className={cn(
                   'cursor-pointer rounded-lg px-2.5 py-1 transition-all',
                   quickFilter === opt.key
-                    ? 'bg-white dark:bg-white/15 font-semibold text-ink shadow-2xs'
-                    : 'text-ink-mute hover:text-ink',
+                    ? 'bg-white font-semibold text-[#07080c]'
+                    : 'text-zinc-400 hover:text-white',
                 )}
               >
                 {opt.label}
