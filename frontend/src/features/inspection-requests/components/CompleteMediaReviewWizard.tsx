@@ -50,9 +50,7 @@ import { useUploadVideo } from '@/features/media/hooks/use-upload-video';
 import { useUploadMedia } from '@/features/media/hooks/use-upload-media';
 import { useInspectionMedia } from '@/features/media/hooks/use-inspection-media';
 import { getMediaFileUrl } from '@/features/media/api';
-import {
-  fetchInspectionPhotoChecklist,
-} from '@/features/inspection-requests/api';
+import { fetchInspectionPhotoChecklist } from '@/features/inspection-requests/api';
 
 export interface UploadedFileItem {
   id: string;
@@ -129,8 +127,7 @@ const CHECKLIST_ITEMS: ChecklistItemDef[] = [
   {
     id: 'other',
     title: 'Other',
-    description:
-      'Any additional, optional, or supporting evidence photos.',
+    description: 'Any additional, optional, or supporting evidence photos.',
     category: 'body',
     icon: FileText,
     suggestedAngle: 'Clear contextual shot',
@@ -667,8 +664,9 @@ export function CompleteMediaReviewWizard({
     () =>
       Object.values(checklistFiles)
         .flat()
-        .filter((c) => (c.status === 'staged' || c.status === 'error') && c.file)
-        .length,
+        .filter(
+          (c) => (c.status === 'staged' || c.status === 'error') && c.file,
+        ).length,
     [checklistFiles],
   );
   const checklistUploadedCount = useMemo(
@@ -1507,7 +1505,9 @@ export function CompleteMediaReviewWizard({
           return;
         }
         if (file.size > 25 * 1024 * 1024) {
-          setValidationError(`Checklist photo "${file.name}" exceeds 25 MB limit.`);
+          setValidationError(
+            `Checklist photo "${file.name}" exceeds 25 MB limit.`,
+          );
           return;
         }
         validFiles.push(file);
@@ -1556,11 +1556,17 @@ export function CompleteMediaReviewWizard({
     for (const { itemId, staged, completedCount } of stagedByItem) {
       let nextSortOrder = completedCount;
 
-      for (let offset = 0; offset < staged.length; offset += MAX_CHECKLIST_BATCH_SIZE) {
+      for (
+        let offset = 0;
+        offset < staged.length;
+        offset += MAX_CHECKLIST_BATCH_SIZE
+      ) {
         const chunk = staged.slice(offset, offset + MAX_CHECKLIST_BATCH_SIZE);
         const chunkIds = new Set(chunk.map((c) => c.id));
         const abortController = new AbortController();
-        chunk.forEach((c) => abortControllersRef.current.set(c.id, abortController));
+        chunk.forEach((c) =>
+          abortControllersRef.current.set(c.id, abortController),
+        );
 
         setChecklistFiles((prev) => ({
           ...prev,
@@ -1755,7 +1761,9 @@ export function CompleteMediaReviewWizard({
 
   const removeChecklistItem = useCallback(
     (itemId: string, fileId: string) => {
-      const target = (checklistFiles[itemId] ?? []).find((f) => f.id === fileId);
+      const target = (checklistFiles[itemId] ?? []).find(
+        (f) => f.id === fileId,
+      );
       if (target) {
         if (target.status === 'uploading') {
           abortControllersRef.current.get(target.id)?.abort();
@@ -1870,8 +1878,12 @@ export function CompleteMediaReviewWizard({
 
     // 2. Upload any staged exterior photos/video if pending
     const hasStagedStep1 =
-      exteriorPhotos.some((p) => p.status === 'staged' || p.status === 'error') ||
-      (exteriorVideo && (exteriorVideo.status === 'staged' || exteriorVideo.status === 'error'));
+      exteriorPhotos.some(
+        (p) => p.status === 'staged' || p.status === 'error',
+      ) ||
+      (exteriorVideo &&
+        (exteriorVideo.status === 'staged' ||
+          exteriorVideo.status === 'error'));
     if (hasStagedStep1) {
       const step1Ok = await uploadStep1Media();
       if (!step1Ok) {
@@ -1884,8 +1896,12 @@ export function CompleteMediaReviewWizard({
 
     // 3. Upload any staged interior photos/video if pending
     const hasStagedStep2 =
-      interiorPhotos.some((p) => p.status === 'staged' || p.status === 'error') ||
-      (interiorVideo && (interiorVideo.status === 'staged' || interiorVideo.status === 'error'));
+      interiorPhotos.some(
+        (p) => p.status === 'staged' || p.status === 'error',
+      ) ||
+      (interiorVideo &&
+        (interiorVideo.status === 'staged' ||
+          interiorVideo.status === 'error'));
     if (hasStagedStep2) {
       const step2Ok = await uploadStep2Media();
       if (!step2Ok) {
@@ -2068,7 +2084,7 @@ export function CompleteMediaReviewWizard({
         <SheetTrigger asChild>
           {trigger || (
             <GlassButton
-              intent="emerald"
+              intent="primary"
               icon={
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -2101,7 +2117,7 @@ export function CompleteMediaReviewWizard({
           <SheetHeader className="px-4 py-4 pe-12 sm:px-6 sm:py-5 sm:pe-14 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-neutral-900/50 backdrop-blur-md shrink-0">
             <div className="flex flex-col gap-1 text-start">
               <div className="flex items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-red-500/10 px-2.5 py-0.5 text-xs font-semibold text-[#c12227] dark:text-red-400 border border-red-500/25">
                   <FileCheck2 className="size-3.5" />
                   Multi-Step Inspection Wizard
                 </span>
@@ -2129,7 +2145,7 @@ export function CompleteMediaReviewWizard({
                     className={cn(
                       'flex items-center gap-2.5 rounded-xl p-2 sm:p-2.5 text-left transition-all duration-200 cursor-pointer border',
                       currentStep === 1
-                        ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-600 dark:text-emerald-400 shadow-xs'
+                        ? 'bg-red-500/10 border-red-500/40 text-[#c12227] dark:text-red-400 shadow-xs'
                         : exteriorCompletedCount > 0
                           ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/15'
                           : 'bg-neutral-100/70 dark:bg-neutral-900/40 border-neutral-200 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100',
@@ -2139,7 +2155,7 @@ export function CompleteMediaReviewWizard({
                       className={cn(
                         'flex size-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold transition-all',
                         currentStep === 1
-                          ? 'bg-emerald-600 text-white shadow-xs shadow-emerald-500/30'
+                          ? 'bg-[#e3242c] text-white shadow-xs shadow-red-500/30'
                           : exteriorCompletedCount > 0
                             ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
                             : 'bg-neutral-200 dark:bg-neutral-800 text-neutral-500',
@@ -2168,7 +2184,7 @@ export function CompleteMediaReviewWizard({
                     className={cn(
                       'flex items-center gap-2.5 rounded-xl p-2 sm:p-2.5 text-left transition-all duration-200 cursor-pointer border',
                       currentStep === 2
-                        ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-600 dark:text-emerald-400 shadow-xs'
+                        ? 'bg-red-500/10 border-red-500/40 text-[#c12227] dark:text-red-400 shadow-xs'
                         : interiorCompletedCount > 0
                           ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/15'
                           : 'bg-neutral-100/70 dark:bg-neutral-900/40 border-neutral-200 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100',
@@ -2178,7 +2194,7 @@ export function CompleteMediaReviewWizard({
                       className={cn(
                         'flex size-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold transition-all',
                         currentStep === 2
-                          ? 'bg-emerald-600 text-white shadow-xs shadow-emerald-500/30'
+                          ? 'bg-[#e3242c] text-white shadow-xs shadow-red-500/30'
                           : interiorCompletedCount > 0
                             ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
                             : 'bg-neutral-200 dark:bg-neutral-800 text-neutral-500',
@@ -2207,7 +2223,7 @@ export function CompleteMediaReviewWizard({
                     className={cn(
                       'flex items-center gap-2.5 rounded-xl p-2 sm:p-2.5 text-left transition-all duration-200 cursor-pointer border',
                       currentStep === 3
-                        ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-600 dark:text-emerald-400 shadow-xs'
+                        ? 'bg-red-500/10 border-red-500/40 text-[#c12227] dark:text-red-400 shadow-xs'
                         : isAllChecklistCompleted || checklistUploadedCount > 0
                           ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/15'
                           : 'bg-neutral-100/70 dark:bg-neutral-900/40 border-neutral-200 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100',
@@ -2217,8 +2233,9 @@ export function CompleteMediaReviewWizard({
                       className={cn(
                         'flex size-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold transition-all',
                         currentStep === 3
-                          ? 'bg-emerald-600 text-white shadow-xs shadow-emerald-500/30'
-                          : isAllChecklistCompleted || checklistUploadedCount > 0
+                          ? 'bg-[#e3242c] text-white shadow-xs shadow-red-500/30'
+                          : isAllChecklistCompleted ||
+                              checklistUploadedCount > 0
                             ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
                             : 'bg-neutral-200 dark:bg-neutral-800 text-neutral-500',
                       )}
@@ -2243,7 +2260,7 @@ export function CompleteMediaReviewWizard({
                 {/* Progress Line */}
                 <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-neutral-200/70 dark:bg-neutral-800">
                   <div
-                    className="h-full bg-gradient-to-r from-emerald-500 to-teal-500 transition-all duration-300 ease-out"
+                    className="h-full bg-gradient-to-r from-[#c12227] to-[#e3242c] transition-all duration-300 ease-out"
                     style={{
                       width:
                         currentStep === 1
@@ -2286,7 +2303,7 @@ export function CompleteMediaReviewWizard({
               <div className="space-y-6 animate-in fade-in-50 duration-300">
                 <div>
                   <h3 className="text-base font-bold text-neutral-900 dark:text-white flex items-center gap-2">
-                    <Car className="size-5 text-emerald-500" />
+                    <Car className="size-5 text-[#e3242c] dark:text-red-400" />
                     Step 1: Exterior Photos & Video
                   </h3>
                   <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
@@ -2299,7 +2316,7 @@ export function CompleteMediaReviewWizard({
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <label className="text-xs font-semibold uppercase tracking-wider text-neutral-700 dark:text-neutral-300 flex items-center gap-2">
-                      <FileImage className="size-4 text-emerald-500" />
+                      <FileImage className="size-4 text-[#e3242c] dark:text-red-400" />
                       Exterior Photos (Batch Selection)
                     </label>
                     <span className="text-xs font-medium text-neutral-500">
@@ -2336,7 +2353,7 @@ export function CompleteMediaReviewWizard({
                 <div className="space-y-3 pt-2 border-t border-neutral-200 dark:border-neutral-800">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <Video className="size-4 text-emerald-500" />
+                      <Video className="size-4 text-[#e3242c] dark:text-red-400" />
                       <label className="text-xs font-semibold uppercase tracking-wider text-neutral-700 dark:text-neutral-300">
                         Exterior Walkaround Video
                       </label>
@@ -2376,12 +2393,12 @@ export function CompleteMediaReviewWizard({
               <div className="space-y-6 animate-in fade-in-50 duration-300">
                 <div>
                   <h3 className="text-base font-bold text-neutral-900 dark:text-white flex items-center gap-2">
-                    <Armchair className="size-5 text-teal-500" />
+                    <Armchair className="size-5 text-[#e3242c] dark:text-red-400" />
                     Step 2: Interior Cabin & Cargo Media
                   </h3>
                   <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
-                    Capture the front console, upholstery, rear seats,
-                    and cargo area (Optional). Interior video is also optional.
+                    Capture the front console, upholstery, rear seats, and cargo
+                    area (Optional). Interior video is also optional.
                   </p>
                 </div>
 
@@ -2389,7 +2406,7 @@ export function CompleteMediaReviewWizard({
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <label className="text-xs font-semibold uppercase tracking-wider text-neutral-700 dark:text-neutral-300 flex items-center gap-2">
-                      <FileImage className="size-4 text-teal-500" />
+                      <FileImage className="size-4 text-[#e3242c] dark:text-red-400" />
                       Interior Photos (Batch Selection)
                     </label>
                     <span className="text-xs font-medium text-neutral-500">
@@ -2426,7 +2443,7 @@ export function CompleteMediaReviewWizard({
                 <div className="space-y-3 pt-2 border-t border-neutral-200 dark:border-neutral-800">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <Video className="size-4 text-teal-500" />
+                      <Video className="size-4 text-[#e3242c] dark:text-red-400" />
                       <label className="text-xs font-semibold uppercase tracking-wider text-neutral-700 dark:text-neutral-300">
                         Interior Cabin Video
                       </label>
@@ -2467,7 +2484,7 @@ export function CompleteMediaReviewWizard({
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
                     <h3 className="text-base font-bold text-neutral-900 dark:text-white flex items-center gap-2">
-                      <ClipboardCheck className="size-5 text-emerald-500" />
+                      <ClipboardCheck className="size-5 text-[#e3242c] dark:text-red-400" />
                       Step 3: Specific Checklist Item Dropzones
                     </h3>
                     <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
@@ -2476,8 +2493,9 @@ export function CompleteMediaReviewWizard({
                     </p>
                   </div>
                   <div className="inline-flex items-center gap-2 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/50 px-3 py-1.5 text-xs font-semibold text-neutral-700 dark:text-neutral-300">
-                    <span className="font-mono text-emerald-600 dark:text-emerald-400 font-bold">
-                      {checklistDocumentedItemsCount} / {activeChecklistItems.length}
+                    <span className="font-mono text-[#c12227] dark:text-red-400 font-bold">
+                      {checklistDocumentedItemsCount} /{' '}
+                      {activeChecklistItems.length}
                     </span>
                     <span>Items Documented</span>
                   </div>
@@ -2488,16 +2506,24 @@ export function CompleteMediaReviewWizard({
                   <div className="flex items-start gap-3 rounded-xl border border-blue-500/30 bg-blue-500/10 p-3.5 text-xs text-blue-900 dark:text-blue-200">
                     <Info className="size-4 shrink-0 text-blue-600 dark:text-blue-400 mt-0.5" />
                     <div>
-                      <span className="font-semibold">Checklist Photos (Optional):</span>{' '}
-                      You can upload multiple photos for any of the {activeChecklistItems.length} checklist items ({checklistDocumentedItemsCount} documented, {checklistUploadedCount} photos uploaded).
-                      You can upload partial checklist items or proceed without uploading all of them.
+                      <span className="font-semibold">
+                        Checklist Photos (Optional):
+                      </span>{' '}
+                      You can upload multiple photos for any of the{' '}
+                      {activeChecklistItems.length} checklist items (
+                      {checklistDocumentedItemsCount} documented,{' '}
+                      {checklistUploadedCount} photos uploaded). You can upload
+                      partial checklist items or proceed without uploading all
+                      of them.
                     </div>
                   </div>
                 ) : (
                   <div className="flex items-center gap-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-800 dark:text-emerald-300">
                     <CheckCircle2 className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
                     <span>
-                      All {activeChecklistItems.length} checklist items are documented and verified ({checklistUploadedCount} photos). You may now complete and submit the review.
+                      All {activeChecklistItems.length} checklist items are
+                      documented and verified ({checklistUploadedCount} photos).
+                      You may now complete and submit the review.
                     </span>
                   </div>
                 )}
@@ -2558,7 +2584,9 @@ export function CompleteMediaReviewWizard({
                                     )}
                                   >
                                     {itemFiles.length}{' '}
-                                    {itemFiles.length === 1 ? 'photo' : 'photos'}
+                                    {itemFiles.length === 1
+                                      ? 'photo'
+                                      : 'photos'}
                                   </span>
                                 ) : (
                                   <span className="text-[10px] text-neutral-400">
@@ -2645,7 +2673,7 @@ export function CompleteMediaReviewWizard({
                   <div className="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/60 p-4 text-start">
                     <div className="flex items-center justify-between text-neutral-500">
                       <span className="text-xs font-semibold">Videos</span>
-                      <Video className="size-4 text-teal-500" />
+                      <Video className="size-4 text-[#e3242c] dark:text-red-400" />
                     </div>
                     <p className="mt-2 text-2xl font-bold text-neutral-900 dark:text-white">
                       {totalVideosCount}
@@ -2663,10 +2691,12 @@ export function CompleteMediaReviewWizard({
                       <ClipboardCheck className="size-4 text-cyan-500" />
                     </div>
                     <p className="mt-2 text-2xl font-bold text-neutral-900 dark:text-white">
-                      {checklistDocumentedItemsCount} / {activeChecklistItems.length}
+                      {checklistDocumentedItemsCount} /{' '}
+                      {activeChecklistItems.length}
                     </p>
                     <p className="text-[11px] text-neutral-400 mt-0.5">
-                      {checklistDocumentedItemsCount === activeChecklistItems.length
+                      {checklistDocumentedItemsCount ===
+                      activeChecklistItems.length
                         ? '100% item coverage'
                         : `${activeChecklistItems.length - checklistDocumentedItemsCount} pending item`}
                     </p>
@@ -2776,7 +2806,7 @@ export function CompleteMediaReviewWizard({
                     type="button"
                     disabled={isSubmitting || isUploadingChecklist}
                     onClick={handleSubmitReview}
-                    className="rounded-xl text-white cursor-pointer gap-2 text-xs px-6 shadow-md font-semibold transition-all bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 shadow-emerald-500/25"
+                    className="rounded-xl text-white cursor-pointer gap-2 text-xs px-6 shadow-md font-semibold transition-all bg-gradient-to-r from-[#c12227] to-[#e3242c] hover:from-[#e3242c] hover:to-red-500 shadow-red-500/25"
                   >
                     {isSubmitting || isUploadingChecklist ? (
                       <>
@@ -2850,8 +2880,7 @@ function BatchPhotosDropzone({
       data-drag-active={isDragActive}
       className={cn(
         'glassContainer group relative flex flex-col items-center justify-center p-8 text-center cursor-pointer select-none transition-all duration-300',
-        isDragActive &&
-          'ring-2 ring-emerald-500/60 shadow-xl shadow-emerald-500/20',
+        isDragActive && 'ring-2 ring-red-500/60 shadow-xl shadow-red-500/20',
         isDragReject && 'border-rose-500/80 bg-rose-500/10',
       )}
     >
@@ -2874,7 +2903,7 @@ function BatchPhotosDropzone({
             strokeWidth="2.4"
             strokeLinecap="round"
             strokeLinejoin="round"
-            className="text-emerald-700 dark:text-emerald-300 drop-shadow-sm transition-transform duration-300 group-hover:rotate-90"
+            className="text-[#c12227] dark:text-red-400 drop-shadow-sm transition-transform duration-300 group-hover:rotate-90"
           >
             <path d="M5 12h14" />
             <path d="M12 5v14" />
@@ -2883,7 +2912,7 @@ function BatchPhotosDropzone({
       </div>
 
       <div className="relative z-10 space-y-1">
-        <p className="text-sm font-bold text-neutral-900 dark:text-white transition-colors group-hover:text-emerald-600 dark:group-hover:text-emerald-400">
+        <p className="text-sm font-bold text-neutral-900 dark:text-white transition-colors group-hover:text-[#c12227] dark:group-hover:text-red-400">
           {isDragActive
             ? 'Release to drop photos into liquid glass vault'
             : emptyText}
@@ -2893,8 +2922,8 @@ function BatchPhotosDropzone({
         </p>
       </div>
 
-      <span className="relative z-10 mt-3.5 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold text-emerald-800 dark:text-emerald-300 bg-white/70 dark:bg-white/10 shadow-xs border border-white/60 dark:border-white/10 backdrop-blur-md">
-        <Sparkles className="size-3 text-emerald-500" />
+      <span className="relative z-10 mt-3.5 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold text-[#c12227] dark:text-red-300 bg-white/70 dark:bg-white/10 shadow-xs border border-white/60 dark:border-white/10 backdrop-blur-md">
+        <Sparkles className="size-3 text-[#e3242c]" />
         {badgeText}
       </span>
     </div>
@@ -3031,7 +3060,7 @@ function PhotoThumbnailCard({
               </span>
               <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/30">
                 <div
-                  className="h-full bg-emerald-400 transition-all duration-200"
+                  className="h-full bg-[#e3242c] transition-all duration-200"
                   style={{ width: `${item.progress}%` }}
                 />
               </div>
@@ -3188,7 +3217,7 @@ function VideoCard({
           {isUploading && (
             <div className="mt-2 h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800">
               <div
-                className="h-full bg-emerald-500 transition-all duration-200"
+                className="h-full bg-[#e3242c] transition-all duration-200"
                 style={{ width: `${item.progress}%` }}
               />
             </div>
@@ -3259,7 +3288,7 @@ function ChecklistInlineDropzone({
       className={cn(
         'glassPill group flex items-center justify-center gap-2 px-3 py-1.5 transition-all duration-200 cursor-pointer select-none text-xs font-semibold',
         isDragActive
-          ? 'scale-105 border-emerald-500/80 shadow-md shadow-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+          ? 'scale-105 border-red-500/80 shadow-md shadow-red-500/20 text-[#c12227] dark:text-red-300'
           : 'hover:scale-[1.03] text-neutral-700 dark:text-neutral-200',
       )}
     >
@@ -3275,7 +3304,7 @@ function ChecklistInlineDropzone({
           strokeWidth="2.5"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="transition-transform group-hover:rotate-90 text-emerald-600 dark:text-emerald-400"
+          className="transition-transform group-hover:rotate-90 text-[#e3242c] dark:text-red-400"
         >
           <path d="M5 12h14" />
           <path d="M12 5v14" />
@@ -3348,7 +3377,7 @@ function ChecklistUploadedInlineCard({
         </span>
       )}
       {isUploading && (
-        <div className="size-3.5 animate-spin rounded-full border-2 border-emerald-500 border-t-transparent shrink-0" />
+        <div className="size-3.5 animate-spin rounded-full border-2 border-[#e3242c] border-t-transparent shrink-0" />
       )}
       {isError && (
         <div className="flex items-center gap-1">
