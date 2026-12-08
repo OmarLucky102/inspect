@@ -45,8 +45,11 @@ export interface AdminReportInspectorSummaryRow {
   underReview: number;
   completed: number;
   approved: number;
+  totalCompleted: number;
   rejected: number;
   cancelled: number;
+  activeDaysCount: number;
+  banksServedCount: number;
   assignmentsSent: number;
   assignmentsAccepted: number;
   assignmentsRejected: number;
@@ -116,6 +119,7 @@ export interface AdminReportRequestDetailRow {
   cityNameAr: string | null;
   address: string | null;
   inspectorId: string | null;
+  inspectorUserId?: string | null;
   inspectorCode: string | null;
   inspectorName: string | null;
   reviewerId: string | null;
@@ -186,6 +190,7 @@ export interface AdminReportOverview {
   activePipeline: number;
   completed: number;
   approved: number;
+  totalCompleted: number;
   rejected: number;
   cancelled: number;
   approvalRatePct: number;

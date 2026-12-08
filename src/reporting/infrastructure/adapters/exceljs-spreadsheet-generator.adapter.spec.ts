@@ -39,6 +39,7 @@ describe('ExceljsSpreadsheetGeneratorAdapter', () => {
       activePipeline: 0,
       completed: 0,
       approved: 1,
+      totalCompleted: 1,
       rejected: 0,
       cancelled: 0,
       approvalRatePct: 100,
@@ -82,8 +83,11 @@ describe('ExceljsSpreadsheetGeneratorAdapter', () => {
         underReview: 0,
         completed: 0,
         approved: 1,
+        totalCompleted: 1,
         rejected: 0,
         cancelled: 0,
+        activeDaysCount: 1,
+        banksServedCount: 1,
         assignmentsSent: 1,
         assignmentsAccepted: 1,
         assignmentsRejected: 0,
@@ -129,6 +133,7 @@ describe('ExceljsSpreadsheetGeneratorAdapter', () => {
         cityNameAr: 'مدينة نصر',
         address: '10 Abbas El Akkad',
         inspectorId: 'rep-1',
+        inspectorUserId: 'user-rep-1',
         inspectorCode: 'REP-CAI-001',
         inspectorName: 'Karim Adel',
         reviewerId: 'rev-1',
@@ -195,6 +200,7 @@ describe('ExceljsSpreadsheetGeneratorAdapter', () => {
       activePipeline: 0,
       completed: 0,
       approved: 1,
+      totalCompleted: 1,
       rejected: 0,
       cancelled: 0,
       approvalRatePct: 100,
@@ -281,6 +287,7 @@ describe('ExceljsSpreadsheetGeneratorAdapter', () => {
     expect(sheetNames).toEqual([
       'Executive Summary',
       'Inspectors Performance',
+      'Representatives Breakdown',
       'Daily Trend',
       'Inspection Requests',
       'Assignment History',
@@ -290,6 +297,182 @@ describe('ExceljsSpreadsheetGeneratorAdapter', () => {
     expect(perfSheet.getCell('A2').value).toBe('REP-CAI-001');
     expect(perfSheet.getCell('B2').value).toBe('Karim Adel');
     expect(perfSheet.getCell('A3').value).toBe('TOTAL / AVG');
+
+    const breakdownSheet = wb.getWorksheet('Representatives Breakdown')!;
+    expect(breakdownSheet).toBeDefined();
+    const breakdownTexts: string[] = [];
+    breakdownSheet.eachRow((row) => {
+      row.eachCell((cell) => {
+        if (typeof cell.value === 'string') {
+          breakdownTexts.push(cell.value);
+        }
+      });
+    });
+    expect(
+      breakdownTexts.some(
+        (t) => t.includes('REP-CAI-001') && t.includes('Karim Adel'),
+      ),
+    ).toBe(true);
+    expect(
+      breakdownTexts.some((t) =>
+        t.includes('Representative Subtotal: Karim Adel'),
+      ),
+    ).toBe(true);
+    expect(
+      breakdownTexts.some((t) =>
+        t.includes('GRAND TOTAL ACROSS ALL REPRESENTATIVES'),
+      ),
+    ).toBe(true);
+  });
+
+  it('builds individual sections and grand total for multiple representatives including zero-activity reps', async () => {
+    const base = buildInspectorsDataset('en');
+    const multiDataset: AdminReportDataset = {
+      ...base,
+      overview: {
+        ...base.overview,
+        totalEntities: 2,
+        activeEntities: 2,
+        totalRequests: 2,
+        completed: 1,
+        approved: 1,
+        totalCompleted: 2,
+        totalValuation: 1450000,
+      },
+      inspectors: [
+        base.inspectors[0],
+        {
+          representativeId: 'rep-2',
+          representativeCode: 'REP-GIZ-002',
+          userId: 'user-rep-2',
+          name: 'Youssef Mostafa',
+          phone: '+201000000002',
+          email: 'youssef@inspect.local',
+          governorateName: 'Giza',
+          governorateNameAr: 'الجيزة',
+          cityName: 'Dokki',
+          cityNameAr: 'الدقي',
+          branchName: 'West Branch',
+          locationName: 'Giza West',
+          isActive: true,
+          totalAssigned: 1,
+          inProgress: 0,
+          underReview: 0,
+          completed: 1,
+          approved: 0,
+          totalCompleted: 1,
+          rejected: 0,
+          cancelled: 0,
+          activeDaysCount: 1,
+          banksServedCount: 1,
+          assignmentsSent: 1,
+          assignmentsAccepted: 1,
+          assignmentsRejected: 0,
+          acceptanceRatePct: 100,
+          approvalRatePct: 0,
+          avgTurnaroundHours: 8,
+          avgTurnaroundDays: 0.3,
+          totalValuation: 0,
+          averageValuation: 0,
+          checklistPassCount: 6,
+          checklistFailCount: 0,
+          checklistReshootCount: 0,
+          checklistPassRatePct: 100,
+        },
+        {
+          representativeId: 'rep-3',
+          representativeCode: 'REP-ALX-003',
+          userId: 'user-rep-3',
+          name: 'Mahmoud Nabil',
+          phone: '+201000000003',
+          email: 'mahmoud@inspect.local',
+          governorateName: 'Alexandria',
+          governorateNameAr: 'الإسكندرية',
+          cityName: 'Smouha',
+          cityNameAr: 'سموحة',
+          branchName: 'Alex Branch',
+          locationName: 'Alex',
+          isActive: false,
+          totalAssigned: 0,
+          inProgress: 0,
+          underReview: 0,
+          completed: 0,
+          approved: 0,
+          totalCompleted: 0,
+          rejected: 0,
+          cancelled: 0,
+          activeDaysCount: 0,
+          banksServedCount: 0,
+          assignmentsSent: 0,
+          assignmentsAccepted: 0,
+          assignmentsRejected: 0,
+          acceptanceRatePct: 0,
+          approvalRatePct: 0,
+          avgTurnaroundHours: 0,
+          avgTurnaroundDays: 0,
+          totalValuation: 0,
+          averageValuation: 0,
+          checklistPassCount: 0,
+          checklistFailCount: 0,
+          checklistReshootCount: 0,
+          checklistPassRatePct: 0,
+        },
+      ],
+      requests: [
+        base.requests[0],
+        {
+          ...base.requests[0],
+          requestId: 'req-2',
+          requestNumber: 'REQ-2026-0002',
+          status: 'COMPLETED',
+          inspectorId: 'rep-2',
+          inspectorUserId: 'user-rep-2',
+          inspectorCode: 'REP-GIZ-002',
+          inspectorName: 'Youssef Mostafa',
+          estimatedValue: 850000,
+        },
+      ],
+    };
+
+    const buffer = await adapter.generateWorkbookBuffer(multiDataset, 'xlsx');
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load(buffer as unknown as ArrayBuffer);
+
+    const summary = wb.getWorksheet('Executive Summary')!;
+    const summaryStrings: string[] = [];
+    summary.eachRow((row) => {
+      row.eachCell((cell) => {
+        if (typeof cell.value === 'string') summaryStrings.push(cell.value);
+      });
+    });
+    expect(
+      summaryStrings.some((s) =>
+        s.includes('Individual Representatives Summary & Totals'),
+      ),
+    ).toBe(true);
+    expect(summaryStrings).toContain('Karim Adel');
+    expect(summaryStrings).toContain('Youssef Mostafa');
+    expect(summaryStrings).toContain('Mahmoud Nabil');
+
+    const breakdown = wb.getWorksheet('Representatives Breakdown')!;
+    const breakdownStrings: string[] = [];
+    breakdown.eachRow((row) => {
+      row.eachCell((cell) => {
+        if (typeof cell.value === 'string') breakdownStrings.push(cell.value);
+      });
+    });
+    expect(breakdownStrings).toContain('REQ-2026-0001');
+    expect(breakdownStrings).toContain('REQ-2026-0002');
+    expect(
+      breakdownStrings.some((s) =>
+        s.includes('Representative Subtotal: Youssef Mostafa'),
+      ),
+    ).toBe(true);
+    expect(
+      breakdownStrings.some((s) =>
+        s.includes('No inspections recorded in the selected date range.'),
+      ),
+    ).toBe(true);
   });
 
   it('supports Arabic RTL worksheets for INSPECTORS', async () => {
@@ -304,6 +487,10 @@ describe('ExceljsSpreadsheetGeneratorAdapter', () => {
     const summary = wb.getWorksheet('الملخص التنفيذي')!;
     expect(summary).toBeDefined();
     expect(summary.views[0]?.rightToLeft).toBe(true);
+
+    const breakdownAr = wb.getWorksheet('تفصيل المفتشين للرواتب')!;
+    expect(breakdownAr).toBeDefined();
+    expect(breakdownAr.views[0]?.rightToLeft).toBe(true);
   });
 
   it('generates a readable multi-sheet XLSX workbook for BANKS', async () => {

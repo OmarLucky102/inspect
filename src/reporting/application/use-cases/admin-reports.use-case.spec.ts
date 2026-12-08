@@ -38,6 +38,7 @@ describe('Admin Reports Use Cases & Filter Helper', () => {
       activePipeline: 1,
       completed: 0,
       approved: 2,
+      totalCompleted: 2,
       rejected: 0,
       cancelled: 0,
       approvalRatePct: 100,

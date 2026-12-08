@@ -330,6 +330,7 @@ export class AdminReportPrismaDataAdapter implements IAdminReportDataProvider {
       inspectorEntities,
       requests,
       assignments,
+      filter.dateField,
     );
 
     const overview = this.buildOverview({
@@ -527,7 +528,11 @@ export class AdminReportPrismaDataAdapter implements IAdminReportDataProvider {
             representativeId: rep.id,
             representativeCode: rep.representativeId,
             userId: rep.userId,
-            name: rep.name,
+            name:
+              rep.name ||
+              (rep.user
+                ? `${rep.user.firstName} ${rep.user.lastName}`.trim()
+                : rep.representativeId),
             phone: rep.phone,
             email: rep.email || rep.user?.email || null,
             governorateId: rep.governorateId,
@@ -576,7 +581,7 @@ export class AdminReportPrismaDataAdapter implements IAdminReportDataProvider {
         include: {
           governorate: { select: { name: true, nameAr: true } },
           city: { select: { name: true, nameAr: true } },
-          user: { select: { email: true } },
+          user: { select: { firstName: true, lastName: true, email: true } },
         },
         orderBy: { representativeId: 'asc' },
       }),
@@ -590,7 +595,11 @@ export class AdminReportPrismaDataAdapter implements IAdminReportDataProvider {
       representativeId: rep.id,
       representativeCode: rep.representativeId,
       userId: rep.userId,
-      name: rep.name,
+      name:
+        rep.name ||
+        (rep.user
+          ? `${rep.user.firstName} ${rep.user.lastName}`.trim()
+          : rep.representativeId),
       phone: rep.phone,
       email: rep.email || rep.user?.email || null,
       governorateId: rep.governorateId,
@@ -776,6 +785,7 @@ export class AdminReportPrismaDataAdapter implements IAdminReportDataProvider {
     entities: NormalizedInspectorEntity[],
     requests: HydratedRequest[],
     assignments: HydratedAssignment[],
+    dateField: AdminReportDateField,
   ): AdminReportInspectorSummaryRow[] {
     const reqByUser = new Map<string, HydratedRequest[]>();
     for (const req of requests) {
@@ -805,6 +815,21 @@ export class AdminReportPrismaDataAdapter implements IAdminReportDataProvider {
         const valuation = this.computeValuationStats(userRequests);
         const turnaround = this.computeTurnaroundStats(userRequests, true);
         const checklist = this.computeChecklistStats(userRequests);
+
+        const activeDays = new Set<string>();
+        const banksServed = new Set<string>();
+        for (const req of userRequests) {
+          const activityDate =
+            req.completedAt ?? req[dateField] ?? req.requestedAt;
+          if (activityDate) {
+            activeDays.add(activityDate.toISOString().slice(0, 10));
+          }
+          if (req.bankId) {
+            banksServed.add(req.bankId);
+          }
+        }
+
+        const totalCompleted = counts.completed + counts.approved;
 
         const assignmentsSent = userAssignments.length;
         const assignmentsAccepted = userAssignments.filter(
@@ -845,8 +870,11 @@ export class AdminReportPrismaDataAdapter implements IAdminReportDataProvider {
           underReview: counts.underReview,
           completed: counts.completed,
           approved: counts.approved,
+          totalCompleted,
           rejected: counts.rejected,
           cancelled: counts.cancelled,
+          activeDaysCount: activeDays.size,
+          banksServedCount: banksServed.size,
           assignmentsSent,
           assignmentsAccepted,
           assignmentsRejected,
@@ -864,7 +892,9 @@ export class AdminReportPrismaDataAdapter implements IAdminReportDataProvider {
       })
       .sort(
         (a, b) =>
-          b.totalAssigned - a.totalAssigned || a.name.localeCompare(b.name),
+          b.totalCompleted - a.totalCompleted ||
+          b.totalAssigned - a.totalAssigned ||
+          a.name.localeCompare(b.name),
       );
   }
 
@@ -1011,7 +1041,10 @@ export class AdminReportPrismaDataAdapter implements IAdminReportDataProvider {
       address: req.address,
       inspectorId:
         repUser?.representative?.id ?? req.assignedRepresentativeId ?? null,
-      inspectorCode: repUser?.representative?.representativeId ?? null,
+      inspectorUserId: req.assignedRepresentativeId ?? null,
+      inspectorCode:
+        repUser?.representative?.representativeId ??
+        (repUser ? `USR-${repUser.id.slice(0, 6).toUpperCase()}` : null),
       inspectorName,
       reviewerId: req.assignedReviewerId ?? null,
       reviewerName,
@@ -1098,6 +1131,7 @@ export class AdminReportPrismaDataAdapter implements IAdminReportDataProvider {
       activePipeline,
       completed: counts.completed,
       approved: counts.approved,
+      totalCompleted: counts.completed + counts.approved,
       rejected: counts.rejected,
       cancelled: counts.cancelled,
       approvalRatePct,
