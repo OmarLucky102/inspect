@@ -47,6 +47,10 @@ export class UpdatePhotoChecklistDto {
   @IsOptional()
   chassisPhoto?: boolean;
 
+  @IsBoolean({ message: 'Other photo requirement must be a boolean' })
+  @IsOptional()
+  otherPhoto?: boolean;
+
   @IsArray({ message: 'Custom photo categories must be an array' })
   @ValidateNested({ each: true })
   @Type(() => CustomPhotoFieldDto)

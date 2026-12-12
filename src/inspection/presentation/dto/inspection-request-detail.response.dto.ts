@@ -119,6 +119,7 @@ export interface InspectionRequestWithRelations {
     roofPhoto: boolean;
     odometerPhoto: boolean;
     chassisPhoto: boolean;
+    otherPhoto: boolean;
     customFields: unknown;
     createdAt: Date;
     updatedAt: Date;
@@ -275,6 +276,7 @@ export class InspectionRequestDetailResponseDto {
     roofPhoto: boolean;
     odometerPhoto: boolean;
     chassisPhoto: boolean;
+    otherPhoto: boolean;
     customFields: Array<{ id: string; name: string; required: boolean }>;
     createdAt: Date;
     updatedAt: Date;
@@ -484,6 +486,7 @@ export class InspectionRequestDetailResponseDto {
             roofPhoto: record.photoChecklist.roofPhoto,
             odometerPhoto: record.photoChecklist.odometerPhoto,
             chassisPhoto: record.photoChecklist.chassisPhoto,
+            otherPhoto: record.photoChecklist.otherPhoto,
             customFields: Array.isArray(record.photoChecklist.customFields)
               ? (record.photoChecklist.customFields as Array<{
                   id: string;

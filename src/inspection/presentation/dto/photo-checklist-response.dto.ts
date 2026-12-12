@@ -14,6 +14,7 @@ export class PhotoChecklistResponseDto {
   roofPhoto!: boolean;
   odometerPhoto!: boolean;
   chassisPhoto!: boolean;
+  otherPhoto!: boolean;
   customFields!: CustomPhotoFieldResponse[];
   createdAt!: Date;
   updatedAt!: Date;
@@ -29,6 +30,7 @@ export class PhotoChecklistResponseDto {
       roofPhoto: domain.roofPhoto,
       odometerPhoto: domain.odometerPhoto,
       chassisPhoto: domain.chassisPhoto,
+      otherPhoto: domain.otherPhoto,
       customFields: domain.customFields,
       createdAt: domain.createdAt,
       updatedAt: domain.updatedAt,

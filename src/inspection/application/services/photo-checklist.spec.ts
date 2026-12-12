@@ -19,6 +19,7 @@ describe('InspectionPhotoChecklist Domain Entity & ChecklistService', () => {
       expect(checklist.roofPhoto).toBe(true);
       expect(checklist.odometerPhoto).toBe(true);
       expect(checklist.chassisPhoto).toBe(true);
+      expect(checklist.otherPhoto).toBe(true);
       expect(checklist.customFields).toEqual([]);
     });
 
@@ -27,10 +28,12 @@ describe('InspectionPhotoChecklist Domain Entity & ChecklistService', () => {
       checklist.update({
         licensePhoto: false,
         airbagPhoto: false,
+        otherPhoto: false,
       });
 
       expect(checklist.licensePhoto).toBe(false);
       expect(checklist.airbagPhoto).toBe(false);
+      expect(checklist.otherPhoto).toBe(false);
       expect(checklist.roofPhoto).toBe(true); // Unchanged
     });
 

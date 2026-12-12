@@ -344,6 +344,7 @@ describe('renderInspectionReportHtml', () => {
         roofPhoto: true,
         odometerPhoto: true,
         chassisPhoto: true,
+        otherPhoto: true,
         customFields: [
           {
             id: 'extra-tool',

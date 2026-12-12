@@ -15,6 +15,7 @@ export interface InspectionPhotoChecklistProps {
   roofPhoto: boolean;
   odometerPhoto: boolean;
   chassisPhoto: boolean;
+  otherPhoto: boolean;
   customFields: CustomPhotoField[];
   createdAt: Date;
   updatedAt: Date;
@@ -40,6 +41,7 @@ export class InspectionPhotoChecklist {
       roofPhoto: true,
       odometerPhoto: true,
       chassisPhoto: true,
+      otherPhoto: true,
       customFields: [],
       createdAt: now,
       updatedAt: now,
@@ -74,6 +76,10 @@ export class InspectionPhotoChecklist {
     return this.props.chassisPhoto;
   }
 
+  get otherPhoto(): boolean {
+    return this.props.otherPhoto;
+  }
+
   get customFields(): CustomPhotoField[] {
     return [...this.props.customFields];
   }
@@ -92,6 +98,7 @@ export class InspectionPhotoChecklist {
     roofPhoto?: boolean;
     odometerPhoto?: boolean;
     chassisPhoto?: boolean;
+    otherPhoto?: boolean;
     customFields?: Array<{ id?: string; name: string; required?: boolean }>;
   }): void {
     if (params.licensePhoto !== undefined) {
@@ -108,6 +115,9 @@ export class InspectionPhotoChecklist {
     }
     if (params.chassisPhoto !== undefined) {
       this.props.chassisPhoto = Boolean(params.chassisPhoto);
+    }
+    if (params.otherPhoto !== undefined) {
+      this.props.otherPhoto = Boolean(params.otherPhoto);
     }
 
     if (params.customFields !== undefined) {

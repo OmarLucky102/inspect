@@ -33,6 +33,7 @@ export class InspectionPhotoChecklistMapper {
       roofPhoto: raw.roofPhoto,
       odometerPhoto: raw.odometerPhoto,
       chassisPhoto: raw.chassisPhoto,
+      otherPhoto: raw.otherPhoto,
       customFields,
       createdAt: raw.createdAt,
       updatedAt: raw.updatedAt,
@@ -49,6 +50,7 @@ export class InspectionPhotoChecklistMapper {
       roofPhoto: domain.roofPhoto,
       odometerPhoto: domain.odometerPhoto,
       chassisPhoto: domain.chassisPhoto,
+      otherPhoto: domain.otherPhoto,
       customFields: domain.customFields as unknown as Prisma.InputJsonValue,
       createdAt: domain.createdAt,
       updatedAt: domain.updatedAt,
@@ -67,6 +69,7 @@ export class InspectionPhotoChecklistMapper {
       roofPhoto: domain.roofPhoto,
       odometerPhoto: domain.odometerPhoto,
       chassisPhoto: domain.chassisPhoto,
+      otherPhoto: domain.otherPhoto,
       customFields: domain.customFields as unknown as Prisma.InputJsonValue,
       updatedAt: domain.updatedAt,
     };

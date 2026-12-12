@@ -188,6 +188,7 @@ export class ReportPrismaDataAdapter implements IReportDataProvider {
             roofPhoto: inspection.photoChecklist.roofPhoto,
             odometerPhoto: inspection.photoChecklist.odometerPhoto,
             chassisPhoto: inspection.photoChecklist.chassisPhoto,
+            otherPhoto: inspection.photoChecklist.otherPhoto,
             customFields: Array.isArray(inspection.photoChecklist.customFields)
               ? (inspection.photoChecklist.customFields as any)
               : [],

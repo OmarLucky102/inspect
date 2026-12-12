@@ -82,6 +82,7 @@ export interface ReportPhotoChecklist {
   roofPhoto: boolean;
   odometerPhoto: boolean;
   chassisPhoto: boolean;
+  otherPhoto?: boolean;
   customFields?: ReportPhotoChecklistCustomField[];
 }
 
