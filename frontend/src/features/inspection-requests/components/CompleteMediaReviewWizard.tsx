@@ -8,6 +8,7 @@ import React, {
 } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import {
   FileImage,
   Video,
@@ -51,6 +52,10 @@ import { useUploadMedia } from '@/features/media/hooks/use-upload-media';
 import { useInspectionMedia } from '@/features/media/hooks/use-inspection-media';
 import { getMediaFileUrl } from '@/features/media/api';
 import { fetchInspectionPhotoChecklist } from '@/features/inspection-requests/api';
+import {
+  STANDARD_PHOTO_CHECKLIST_ITEMS,
+  type StandardPhotoChecklistCode,
+} from '../photo-checklist.constants';
 
 export interface UploadedFileItem {
   id: string;
@@ -78,61 +83,25 @@ export interface ChecklistItemDef {
   suggestedAngle: string;
 }
 
-const CHECKLIST_ITEMS: ChecklistItemDef[] = [
-  {
-    id: 'license_plate',
-    title: 'License Plate (Front & Rear)',
-    description:
-      'Crisp image showing legal registration plates, characters, and state seal.',
-    category: 'legal',
-    icon: FileText,
-    suggestedAngle: 'Front or Rear bumper level',
-  },
-  {
-    id: 'odometer_cluster',
-    title: 'Odometer & Instrument Cluster',
-    description:
-      'Lit instrument cluster with engine running or ignition ON showing digital mileage.',
-    category: 'mechanical',
-    icon: Gauge,
-    suggestedAngle: 'Dashboard direct angle',
-  },
-  {
-    id: 'airbag_steering',
-    title: 'Airbag & Steering Assembly',
-    description:
-      'Steering wheel hub, driver airbag module, and center horn pad alignment.',
-    category: 'safety',
-    icon: ShieldAlert,
-    suggestedAngle: 'Driver seat viewpoint',
-  },
-  {
-    id: 'panoramic_roof',
-    title: 'Panoramic Roof / Sunroof',
-    description:
-      'Glass integrity, weatherstripping rubber seals, and sliding track operation.',
-    category: 'body',
-    icon: Sun,
-    suggestedAngle: 'Overhead roof view',
-  },
-  {
-    id: 'chassis_vin',
-    title: 'Chassis VIN Stamping',
-    description:
-      'Manufacturer stamped VIN plate on chassis firewall or door B-pillar.',
-    category: 'legal',
-    icon: Binary,
-    suggestedAngle: 'Close-up with clear macro focus',
-  },
-  {
-    id: 'other',
-    title: 'Other',
-    description: 'Any additional, optional, or supporting evidence photos.',
-    category: 'body',
-    icon: FileText,
-    suggestedAngle: 'Clear contextual shot',
-  },
-];
+const CHECKLIST_ICON_MAP: Record<
+  StandardPhotoChecklistCode,
+  React.ComponentType<{ className?: string }>
+> = {
+  license_plate: FileText,
+  airbag_steering: ShieldAlert,
+  panoramic_roof: Sun,
+  odometer_cluster: Gauge,
+  chassis_vin: Binary,
+  other: FileText,
+};
+
+function createEmptyChecklistFiles(): Record<string, UploadedFileItem[]> {
+  const initial: Record<string, UploadedFileItem[]> = {};
+  STANDARD_PHOTO_CHECKLIST_ITEMS.forEach((item) => {
+    initial[item.code] = [];
+  });
+  return initial;
+}
 
 function formatBytes(bytes: number, decimals = 1): string {
   if (bytes === 0) return '0 B';
@@ -183,6 +152,7 @@ export function CompleteMediaReviewWizard({
   onMediaChange,
   onCompleted,
 }: CompleteMediaReviewWizardProps) {
+  const { t } = useTranslation();
   const [internalOpen, setInternalOpen] = useState(false);
   const isControlled = controlledOpen !== undefined;
   const isOpen = isControlled ? controlledOpen : internalOpen;
@@ -228,38 +198,25 @@ export function CompleteMediaReviewWizard({
   });
 
   const activeChecklistItems = useMemo<ChecklistItemDef[]>(() => {
-    if (!photoChecklist) return CHECKLIST_ITEMS;
+    const items: ChecklistItemDef[] = STANDARD_PHOTO_CHECKLIST_ITEMS.filter(
+      (item) => !photoChecklist || photoChecklist[item.key] !== false,
+    ).map((item) => ({
+      id: item.code,
+      title: t(item.titleKey, item.defaultTitle),
+      description: t(item.descKey, item.defaultDesc),
+      category: item.category,
+      icon: CHECKLIST_ICON_MAP[item.code],
+      suggestedAngle: item.suggestedAngle,
+    }));
 
-    const items: ChecklistItemDef[] = [];
-    if (photoChecklist.licensePhoto !== false) {
-      const match = CHECKLIST_ITEMS.find((c) => c.id === 'license_plate');
-      if (match) items.push(match);
-    }
-    if (photoChecklist.odometerPhoto !== false) {
-      const match = CHECKLIST_ITEMS.find((c) => c.id === 'odometer_cluster');
-      if (match) items.push(match);
-    }
-    if (photoChecklist.airbagPhoto !== false) {
-      const match = CHECKLIST_ITEMS.find((c) => c.id === 'airbag_steering');
-      if (match) items.push(match);
-    }
-    if (photoChecklist.roofPhoto !== false) {
-      const match = CHECKLIST_ITEMS.find((c) => c.id === 'panoramic_roof');
-      if (match) items.push(match);
-    }
-    if (photoChecklist.chassisPhoto !== false) {
-      const match = CHECKLIST_ITEMS.find((c) => c.id === 'chassis_vin');
-      if (match) items.push(match);
-    }
-
-    if (Array.isArray(photoChecklist.customFields)) {
+    if (Array.isArray(photoChecklist?.customFields)) {
       photoChecklist.customFields.forEach((cf) => {
         items.push({
           id: `custom_${cf.id}`,
           title: cf.name,
           description: cf.required
-            ? 'Required custom evidence photo.'
-            : 'Optional custom photo.',
+            ? t('checklist.requiredBadge', 'Required')
+            : t('checklist.optionalBadge', 'Optional'),
           category: 'body',
           icon: FileCheck2,
           suggestedAngle: 'Clear contextual shot',
@@ -267,21 +224,12 @@ export function CompleteMediaReviewWizard({
       });
     }
 
-    const otherMatch = CHECKLIST_ITEMS.find((c) => c.id === 'other');
-    if (otherMatch) items.push(otherMatch);
-
     return items;
-  }, [photoChecklist]);
+  }, [photoChecklist, t]);
 
   const [checklistFiles, setChecklistFiles] = useState<
     Record<string, UploadedFileItem[]>
-  >(() => {
-    const initial: Record<string, UploadedFileItem[]> = {};
-    CHECKLIST_ITEMS.forEach((item) => {
-      initial[item.id] = [];
-    });
-    return initial;
-  });
+  >(createEmptyChecklistFiles);
 
   // UI Flow States
   const [validationError, setValidationError] = useState<string | null>(null);
@@ -2002,13 +1950,7 @@ export function CompleteMediaReviewWizard({
     setExteriorVideo(null);
     setInteriorPhotos([]);
     setInteriorVideo(null);
-    setChecklistFiles(() => {
-      const initial: Record<string, UploadedFileItem[]> = {};
-      CHECKLIST_ITEMS.forEach((item) => {
-        initial[item.id] = [];
-      });
-      return initial;
-    });
+    setChecklistFiles(createEmptyChecklistFiles());
     setValidationError(null);
     setIsSubmittedSuccessfully(false);
   };

@@ -393,6 +393,7 @@ export interface InspectionPhotoChecklistDto {
   roofPhoto: boolean
   odometerPhoto: boolean
   chassisPhoto: boolean
+  otherPhoto: boolean
   customFields: CustomPhotoCategory[]
   createdAt: string
   updatedAt: string
@@ -404,6 +405,7 @@ export interface UpdatePhotoChecklistPayload {
   roofPhoto?: boolean
   odometerPhoto?: boolean
   chassisPhoto?: boolean
+  otherPhoto?: boolean
   customFields?: Array<{ id?: string; name: string; required: boolean }>
 }
 

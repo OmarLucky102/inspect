@@ -625,7 +625,7 @@ export const resources = {
         readOnlyBanner:
           'You are viewing this checklist in read-only mode. Only Bank Admins and Reviewers can toggle criteria.',
         standardTitle: 'Standard Required Photo Categories',
-        standardSubtitle: '5 Mandatory Criteria',
+        standardSubtitle: '6 Mandatory Criteria',
         licenseTitle: 'License Photo',
         licenseDesc: 'Vehicle traffic license card (front and back validation)',
         airbagTitle: 'Airbag Photo',
@@ -639,6 +639,8 @@ export const resources = {
           'Instrument cluster display showing verified kilometer reading',
         chassisTitle: 'Chassis Photo',
         chassisDesc: 'Stamped VIN chassis number plate on metal frame',
+        otherTitle: 'Other',
+        otherDesc: 'Any additional, optional, or supporting evidence photos',
         customTitle: 'Dynamic Custom Photo Requirements',
         customSubtitle:
           'Bank-defined custom inspection targets (e.g. Trunk interior, Underbody)',
@@ -1430,7 +1432,7 @@ export const resources = {
         readOnlyBanner:
           'أنت تعرض قائمة الفحص في وضع القراءة فقط. يمكن فقط لمسؤولي البنك والمراجعين تعديل المعايير.',
         standardTitle: 'فئات الصور الأساسية الإلزامية',
-        standardSubtitle: '5 معايير إلزامية',
+        standardSubtitle: '6 معايير إلزامية',
         licenseTitle: 'صورة الرخصة',
         licenseDesc: 'رخصة تسيير المركبة (التحقق من الوجهين الأمامي والخلفي)',
         airbagTitle: 'صورة الوسائد الهوائية (الإيرباج)',
@@ -1443,6 +1445,8 @@ export const resources = {
           'شاشة لوحة العدادات مع إظهار قراءة الكيلومترات الفعلية المؤكدة',
         chassisTitle: 'صورة رقم الشاسيه',
         chassisDesc: 'رقم الشاسيه (VIN) المنقوش على الهيكل المعدني للمركبة',
+        otherTitle: 'أخرى',
+        otherDesc: 'أي صور إضافية أو اختيارية أو مستندات داعمة أخرى',
         customTitle: 'متطلبات صور مخصصة إضافية',
         customSubtitle:
           'أهداف فحص مخصصة ومحددة من البنك (مثل: داخل الحقيبة، أسفل المركبة)',

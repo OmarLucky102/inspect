@@ -27,6 +27,11 @@ import {
   type InspectionPhotoChecklistDto,
   type CustomPhotoCategory,
 } from '../api'
+import {
+  DEFAULT_STANDARD_PHOTO_STATE,
+  STANDARD_PHOTO_CHECKLIST_ITEMS,
+  type StandardPhotoChecklistKey,
+} from '../photo-checklist.constants'
 
 interface InspectionPhotoChecklistTabProps {
   requestId: string
@@ -69,11 +74,9 @@ export function InspectionPhotoChecklistTab({
   ].includes(status)
 
   // Standard photo state — default all to TRUE (Yes)
-  const [licensePhoto, setLicensePhoto] = useState(true)
-  const [airbagPhoto, setAirbagPhoto] = useState(true)
-  const [roofPhoto, setRoofPhoto] = useState(true)
-  const [odometerPhoto, setOdometerPhoto] = useState(true)
-  const [chassisPhoto, setChassisPhoto] = useState(true)
+  const [standardPhotos, setStandardPhotos] = useState<
+    Record<StandardPhotoChecklistKey, boolean>
+  >(DEFAULT_STANDARD_PHOTO_STATE)
 
   // Dynamic custom fields state
   const [customFields, setCustomFields] = useState<CustomPhotoCategory[]>([])
@@ -96,11 +99,14 @@ export function InspectionPhotoChecklistTab({
   // Sync state when checklist data arrives
   useEffect(() => {
     if (checklist) {
-      setLicensePhoto(checklist.licensePhoto !== false)
-      setAirbagPhoto(checklist.airbagPhoto !== false)
-      setRoofPhoto(checklist.roofPhoto !== false)
-      setOdometerPhoto(checklist.odometerPhoto !== false)
-      setChassisPhoto(checklist.chassisPhoto !== false)
+      setStandardPhotos({
+        licensePhoto: checklist.licensePhoto !== false,
+        airbagPhoto: checklist.airbagPhoto !== false,
+        roofPhoto: checklist.roofPhoto !== false,
+        odometerPhoto: checklist.odometerPhoto !== false,
+        chassisPhoto: checklist.chassisPhoto !== false,
+        otherPhoto: checklist.otherPhoto !== false,
+      })
 
       try {
         if (Array.isArray(checklist.customFields)) {
@@ -132,6 +138,7 @@ export function InspectionPhotoChecklistTab({
       roofPhoto: boolean
       odometerPhoto: boolean
       chassisPhoto: boolean
+      otherPhoto: boolean
       customFields: Array<{ id?: string; name: string; required: boolean }>
     }) => updateInspectionPhotoChecklist(bankId, requestId, payload),
     onSuccess: () => {
@@ -155,6 +162,7 @@ export function InspectionPhotoChecklistTab({
       roofPhoto: boolean
       odometerPhoto: boolean
       chassisPhoto: boolean
+      otherPhoto: boolean
       customFields: CustomPhotoCategory[]
     }>,
     onSuccessCallback?: () => void,
@@ -170,11 +178,12 @@ export function InspectionPhotoChecklistTab({
     }
 
     const payload = {
-      licensePhoto: overrides?.licensePhoto ?? licensePhoto,
-      airbagPhoto: overrides?.airbagPhoto ?? airbagPhoto,
-      roofPhoto: overrides?.roofPhoto ?? roofPhoto,
-      odometerPhoto: overrides?.odometerPhoto ?? odometerPhoto,
-      chassisPhoto: overrides?.chassisPhoto ?? chassisPhoto,
+      licensePhoto: overrides?.licensePhoto ?? standardPhotos.licensePhoto,
+      airbagPhoto: overrides?.airbagPhoto ?? standardPhotos.airbagPhoto,
+      roofPhoto: overrides?.roofPhoto ?? standardPhotos.roofPhoto,
+      odometerPhoto: overrides?.odometerPhoto ?? standardPhotos.odometerPhoto,
+      chassisPhoto: overrides?.chassisPhoto ?? standardPhotos.chassisPhoto,
+      otherPhoto: overrides?.otherPhoto ?? standardPhotos.otherPhoto,
       customFields: (overrides?.customFields ?? customFields).map((f) => ({
         id: f.id,
         name: f.name.trim(),
@@ -190,47 +199,17 @@ export function InspectionPhotoChecklistTab({
   }
 
   const handleToggleStandard = (
-    field: 'license' | 'airbag' | 'roof' | 'odometer' | 'chassis',
+    field: StandardPhotoChecklistKey,
     value: boolean,
   ) => {
     if (isLocked || !isReviewerOrAdmin) return
+    if (standardPhotos[field] === value) return
 
-    const currentValues = {
-      license: licensePhoto,
-      airbag: airbagPhoto,
-      roof: roofPhoto,
-      odometer: odometerPhoto,
-      chassis: chassisPhoto,
+    const nextState = {
+      ...standardPhotos,
+      [field]: value,
     }
-
-    if (currentValues[field] === value) return
-
-    let nextState = {
-      licensePhoto,
-      airbagPhoto,
-      roofPhoto,
-      odometerPhoto,
-      chassisPhoto,
-      customFields,
-    }
-
-    if (field === 'license') {
-      setLicensePhoto(value)
-      nextState.licensePhoto = value
-    } else if (field === 'airbag') {
-      setAirbagPhoto(value)
-      nextState.airbagPhoto = value
-    } else if (field === 'roof') {
-      setRoofPhoto(value)
-      nextState.roofPhoto = value
-    } else if (field === 'odometer') {
-      setOdometerPhoto(value)
-      nextState.odometerPhoto = value
-    } else if (field === 'chassis') {
-      setChassisPhoto(value)
-      nextState.chassisPhoto = value
-    }
-
+    setStandardPhotos(nextState)
     handleSaveChecklist(nextState)
   }
 
@@ -377,130 +356,47 @@ export function InspectionPhotoChecklistTab({
             </h3>
           </div>
           <span className="font-mono text-[11px] text-ink-mute">
-            {t('checklist.standardSubtitle', '5 Mandatory Criteria')}
+            {t('checklist.standardSubtitle', '6 Mandatory Criteria')}
           </span>
         </div>
 
         <div className="divide-y divide-hairline">
-          {/* 1. License Photo */}
-          <div className="flex items-center justify-between px-5 py-4 transition-colors hover:bg-paper/20">
-            <div className="flex items-center gap-3">
-              <span className="flex size-9 items-center justify-center rounded-xl bg-accent/10 text-accent">
-                <IdentificationCard className="size-5" />
-              </span>
-              <div>
-                <p className="text-xs font-semibold text-ink">
-                  {t('checklist.licenseTitle', 'License Photo')}
-                </p>
-                <p className="text-[11px] text-ink-mute">
-                  {t('checklist.licenseDesc', 'Vehicle traffic license card (front and back validation)')}
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <ToggleButtons
-                value={licensePhoto}
-                disabled={isLocked || !isReviewerOrAdmin}
-                onChange={(val) => handleToggleStandard('license', val)}
-              />
-            </div>
-          </div>
+          {STANDARD_PHOTO_CHECKLIST_ITEMS.map((item) => {
+            const Icon =
+              item.key === 'licensePhoto'
+                ? IdentificationCard
+                : item.key === 'airbagPhoto'
+                  ? ShieldCheck
+                  : Camera
 
-          {/* 2. Airbag Photo */}
-          <div className="flex items-center justify-between px-5 py-4 transition-colors hover:bg-paper/20">
-            <div className="flex items-center gap-3">
-              <span className="flex size-9 items-center justify-center rounded-xl bg-accent/10 text-accent">
-                <ShieldCheck className="size-5" />
-              </span>
-              <div>
-                <p className="text-xs font-semibold text-ink">
-                  {t('checklist.airbagTitle', 'Airbag Photo')}
-                </p>
-                <p className="text-[11px] text-ink-mute">
-                  {t('checklist.airbagDesc', 'Steering wheel, passenger dash, and side curtain airbag integrity')}
-                </p>
+            return (
+              <div
+                key={item.key}
+                className="flex items-center justify-between px-5 py-4 transition-colors hover:bg-paper/20"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="flex size-9 items-center justify-center rounded-xl bg-accent/10 text-accent">
+                    <Icon className="size-5" />
+                  </span>
+                  <div>
+                    <p className="text-xs font-semibold text-ink">
+                      {t(item.titleKey, item.defaultTitle)}
+                    </p>
+                    <p className="text-[11px] text-ink-mute">
+                      {t(item.descKey, item.defaultDesc)}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <ToggleButtons
+                    value={standardPhotos[item.key]}
+                    disabled={isLocked || !isReviewerOrAdmin}
+                    onChange={(val) => handleToggleStandard(item.key, val)}
+                  />
+                </div>
               </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <ToggleButtons
-                value={airbagPhoto}
-                disabled={isLocked || !isReviewerOrAdmin}
-                onChange={(val) => handleToggleStandard('airbag', val)}
-              />
-            </div>
-          </div>
-
-          {/* 3. Roof Photo */}
-          <div className="flex items-center justify-between px-5 py-4 transition-colors hover:bg-paper/20">
-            <div className="flex items-center gap-3">
-              <span className="flex size-9 items-center justify-center rounded-xl bg-accent/10 text-accent">
-                <Camera className="size-5" />
-              </span>
-              <div>
-                <p className="text-xs font-semibold text-ink">
-                  {t('checklist.roofTitle', 'Roof Photo')}
-                </p>
-                <p className="text-[11px] text-ink-mute">
-                  {t('checklist.roofDesc', 'Roof panel surface, paint thickness, and panoramic glass assessment')}
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <ToggleButtons
-                value={roofPhoto}
-                disabled={isLocked || !isReviewerOrAdmin}
-                onChange={(val) => handleToggleStandard('roof', val)}
-              />
-            </div>
-          </div>
-
-          {/* 4. Odometer Photo */}
-          <div className="flex items-center justify-between px-5 py-4 transition-colors hover:bg-paper/20">
-            <div className="flex items-center gap-3">
-              <span className="flex size-9 items-center justify-center rounded-xl bg-accent/10 text-accent">
-                <Camera className="size-5" />
-              </span>
-              <div>
-                <p className="text-xs font-semibold text-ink">
-                  {t('checklist.odometerTitle', 'Odometer Photo')}
-                </p>
-                <p className="text-[11px] text-ink-mute">
-                  {t('checklist.odometerDesc', 'Instrument cluster display showing verified kilometer reading')}
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <ToggleButtons
-                value={odometerPhoto}
-                disabled={isLocked || !isReviewerOrAdmin}
-                onChange={(val) => handleToggleStandard('odometer', val)}
-              />
-            </div>
-          </div>
-
-          {/* 5. Chassis Photo */}
-          <div className="flex items-center justify-between px-5 py-4 transition-colors hover:bg-paper/20">
-            <div className="flex items-center gap-3">
-              <span className="flex size-9 items-center justify-center rounded-xl bg-accent/10 text-accent">
-                <Camera className="size-5" />
-              </span>
-              <div>
-                <p className="text-xs font-semibold text-ink">
-                  {t('checklist.chassisTitle', 'Chassis Photo')}
-                </p>
-                <p className="text-[11px] text-ink-mute">
-                  {t('checklist.chassisDesc', 'Stamped VIN chassis number plate on metal frame')}
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <ToggleButtons
-                value={chassisPhoto}
-                disabled={isLocked || !isReviewerOrAdmin}
-                onChange={(val) => handleToggleStandard('chassis', val)}
-              />
-            </div>
-          </div>
+            )
+          })}
         </div>
       </div>
 
