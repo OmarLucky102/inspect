@@ -170,13 +170,18 @@ export function RequestsPage() {
   ];
 
   const headerActions = isReviewer ? (
-    <div className="glass-subtle flex flex-wrap items-center gap-1 rounded-xl p-1 text-xs font-medium">
+    <div
+      role="group"
+      aria-label={t('requests.queueFilter', 'Review queue filter')}
+      className="glass-subtle flex flex-wrap items-center gap-1 rounded-xl p-1 text-xs font-medium"
+    >
       {reviewerFilterOptions.map((opt) => (
         <button
           key={opt.key}
           type="button"
+          aria-pressed={reviewerQueueFilter === opt.key}
           onClick={() => setReviewerQueueFilter(opt.key)}
-          className={`rounded-lg px-2.5 py-1 transition-all cursor-pointer ${
+          className={`rounded-lg px-2.5 py-1 transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#e3242c] ${
             reviewerQueueFilter === opt.key
               ? 'bg-white dark:bg-white/15 font-semibold text-accent shadow-2xs'
               : 'text-ink-mute hover:text-ink'
@@ -285,16 +290,22 @@ export function RequestsPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {data.map((r) => (
-              <TableRow
-                key={r.id}
-                onClick={() =>
-                  navigate(
-                    `/requests/${r.id}?bankId=${r.bankId || activeBankId || ''}`,
-                  )
-                }
-                className="cursor-pointer"
-              >
+            {data.map((r) => {
+              const detailUrl = `/requests/${r.id}?bankId=${r.bankId || activeBankId || ''}`;
+              return (
+                <TableRow
+                  key={r.id}
+                  tabIndex={0}
+                  onClick={() => navigate(detailUrl)}
+                  onKeyDown={(e) => {
+                    if (e.target !== e.currentTarget) return;
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      navigate(detailUrl);
+                    }
+                  }}
+                  className="cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#e3242c]"
+                >
                 <TableCell className="px-6 font-mono text-xs font-semibold text-accent hover:underline">
                   {r.requestNumber}
                 </TableCell>
@@ -337,9 +348,7 @@ export function RequestsPage() {
                       size="sm"
                       onClick={(e) => {
                         e.stopPropagation();
-                        navigate(
-                          `/requests/${r.id}?bankId=${r.bankId || activeBankId || ''}`,
-                        );
+                        navigate(detailUrl);
                       }}
                       className="h-7 px-3 text-xs font-medium text-ink"
                     >
@@ -348,7 +357,8 @@ export function RequestsPage() {
                   </div>
                 </TableCell>
               </TableRow>
-            ))}
+              );
+            })}
           </TableBody>
         </Table>
       </Card>

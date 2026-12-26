@@ -1,6 +1,7 @@
 import {
   useCallback,
   useEffect,
+  useId,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -126,6 +127,7 @@ export function Select({
   const triggerRef = useRef<HTMLButtonElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  const listboxId = useId()
 
   const closeMenu = useCallback(() => {
     setIsOpen(false)
@@ -227,6 +229,14 @@ export function Select({
     if (!menuMounted) return
     updatePosition()
   }, [menuMounted, filteredOptions.length, updatePosition])
+
+  useEffect(() => {
+    if (!isOpen || highlightedIndex < 0) return
+    const activeEl = menuRef.current?.querySelector<HTMLElement>(
+      `#${CSS.escape(`${listboxId}-opt-${highlightedIndex}`)}`,
+    )
+    activeEl?.scrollIntoView({ block: 'nearest' })
+  }, [isOpen, highlightedIndex, listboxId])
 
   useEffect(() => {
     if (!isOpen) return
@@ -353,6 +363,7 @@ export function Select({
         disabled={disabled}
         aria-expanded={isOpen}
         aria-haspopup="listbox"
+        aria-controls={isOpen ? listboxId : undefined}
         aria-label={ariaLabel}
         onKeyDown={handleKeyNavigation}
         onClick={() => {
@@ -365,7 +376,7 @@ export function Select({
           }
         }}
         className={cn(
-          'group flex w-full items-center justify-between gap-2 border text-start transition-all duration-150 outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/25',
+          'group flex w-full items-center justify-between gap-2 border text-start transition-colors duration-150 outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/25',
           SIZE_CLASSES[size],
           disabled
             ? 'cursor-not-allowed border-hairline bg-paper/60 text-ink-mute opacity-75'
@@ -416,10 +427,11 @@ export function Select({
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') handleClear(e)
               }}
-              className="rounded p-0.5 transition-colors hover:bg-paper hover:text-ink"
+              className="rounded p-0.5 transition-colors outline-none hover:bg-paper hover:text-ink focus-visible:ring-2 focus-visible:ring-accent"
               title={t('common.clear', 'Clear selection')}
+              aria-label={t('common.clear', 'Clear selection')}
             >
-              <X className="size-3.5" />
+              <X className="size-3.5" aria-hidden="true" />
             </span>
           )}
           <CaretDown
@@ -435,7 +447,13 @@ export function Select({
         const menuElement = (
           <div
             ref={menuRef}
+            id={listboxId}
             role="listbox"
+            aria-activedescendant={
+              highlightedIndex >= 0
+                ? `${listboxId}-opt-${highlightedIndex}`
+                : undefined
+            }
             data-state={menuState}
             style={portal ? menuStyle : { maxHeight: 280 }}
             onKeyDown={handleKeyNavigation}
@@ -477,7 +495,8 @@ export function Select({
                       setHighlightedIndex(0)
                     }}
                     placeholder={resolvedSearchPlaceholder}
-                    className="w-full rounded-lg border border-hairline/70 bg-white py-1.5 ps-8 pe-7 text-xs text-ink outline-none transition-colors placeholder:text-ink-mute/70 focus:border-accent"
+                    aria-label={resolvedSearchPlaceholder}
+                    className="w-full rounded-lg border border-hairline/70 bg-[#0d0f14] py-1.5 ps-8 pe-7 text-xs text-ink outline-none transition-colors placeholder:text-ink-mute/70 focus:border-accent"
                   />
                   {searchTerm && (
                     <button
@@ -486,9 +505,10 @@ export function Select({
                         setSearchTerm('')
                         inputRef.current?.focus({ preventScroll: true })
                       }}
-                      className="absolute end-2 cursor-pointer text-ink-mute hover:text-ink"
+                      aria-label={t('common.clear', 'Clear search')}
+                      className="absolute end-2 cursor-pointer rounded text-ink-mute outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-accent"
                     >
-                      <X className="size-3.5" />
+                      <X className="size-3.5" aria-hidden="true" />
                     </button>
                   )}
                 </div>
@@ -522,6 +542,7 @@ export function Select({
                     return (
                       <button
                         key={opt.value}
+                        id={`${listboxId}-opt-${idx}`}
                         type="button"
                         role="option"
                         aria-selected={isSelected}

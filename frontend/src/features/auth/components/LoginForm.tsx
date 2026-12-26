@@ -95,7 +95,7 @@ export function LoginForm() {
               placeholder={t('auth.workEmailPlaceholder', 'admin@euroassist.com')}
               aria-invalid={Boolean(errors.email)}
               aria-describedby={errors.email ? 'email-error' : undefined}
-              className="peer h-9.5 sm:h-10 w-full rounded-xl border border-zinc-200 dark:border-white/15 bg-white dark:bg-[#121620] ps-9.5 pe-3 text-sm font-medium text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 caret-[#e3242c] dark:caret-red-400 shadow-xs transition-all hover:border-zinc-300 dark:hover:border-white/25 focus:border-red-500 dark:focus:border-red-400 focus:bg-white dark:focus:bg-[#121620] focus:ring-2 focus:ring-red-500/20 dark:focus:ring-red-400/20"
+              className="peer h-10 w-full rounded-xl border border-white/15 bg-[#121620] pl-9.5 pr-3 rtl:pl-3 rtl:pr-9.5 text-sm font-medium text-zinc-100 placeholder:text-zinc-400 caret-red-400 shadow-xs transition-colors hover:border-white/25 focus:border-red-400 focus:bg-[#121620] focus:ring-2 focus:ring-red-400/20"
               {...register('email')}
             />
           </div>
@@ -125,7 +125,7 @@ export function LoginForm() {
               placeholder={t('auth.passwordPlaceholder', 'Minimum 8 characters')}
               aria-invalid={Boolean(errors.password)}
               aria-describedby={errors.password ? 'password-error' : undefined}
-              className="peer h-9.5 sm:h-10 w-full rounded-xl border border-zinc-200 dark:border-white/15 bg-white dark:bg-[#121620] ps-9.5 pe-9.5 text-sm font-medium text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 caret-[#e3242c] dark:caret-red-400 shadow-xs transition-all hover:border-zinc-300 dark:hover:border-white/25 focus:border-red-500 dark:focus:border-red-400 focus:bg-white dark:focus:bg-[#121620] focus:ring-2 focus:ring-red-500/20 dark:focus:ring-red-400/20"
+              className="peer h-10 w-full rounded-xl border border-white/15 bg-[#121620] ps-9.5 pe-9.5 text-sm font-medium text-zinc-100 placeholder:text-zinc-400 caret-red-400 shadow-xs transition-colors hover:border-white/25 focus:border-red-400 focus:bg-[#121620] focus:ring-2 focus:ring-red-400/20"
               {...register('password')}
             />
             <button
@@ -133,7 +133,7 @@ export function LoginForm() {
               onClick={() => setShowPassword((v) => !v)}
               aria-label={showPassword ? 'Hide password' : 'Show password'}
               aria-pressed={showPassword}
-              className="absolute end-2 z-10 cursor-pointer rounded-lg p-1 text-zinc-500 dark:text-zinc-400 transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100"
+              className="absolute end-2 z-10 cursor-pointer rounded-lg p-1 text-zinc-400 transition-colors outline-none hover:bg-zinc-800 hover:text-zinc-100 focus-visible:ring-2 focus-visible:ring-[#e3242c]"
             >
               {showPassword ? (
                 <EyeSlash className="size-4" aria-hidden />
@@ -172,8 +172,8 @@ export function LoginForm() {
         )}
       </Button>
 
-      <div className="mt-2.5 sm:mt-3 flex items-center justify-center gap-1.5 font-mono text-[10px] tracking-wide text-white/45">
-        <span className="size-1.5 rounded-full bg-red-400/80 animate-pulse" />
+      <div className="mt-2.5 sm:mt-3 flex items-center justify-center gap-1.5 font-mono text-[10px] tracking-wide text-zinc-400">
+        <span className="size-1.5 rounded-full bg-red-400/80 animate-pulse" aria-hidden="true" />
         <span>{t('auth.secureSession', 'SECURE SESSION · HTTPONLY REFRESH ROTATION')}</span>
       </div>
     </form>

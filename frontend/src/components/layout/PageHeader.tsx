@@ -9,12 +9,13 @@ interface PageHeaderProps {
   title: string;
   subtitle?: string;
   actions?: ReactNode;
+  as?: 'h1' | 'h2';
   className?: string;
 }
 
 /**
  * Unified top header card for all admin console routes.
- * Keeps title scale, spacing, and action alignment identical across sidebar tabs.
+ * Keeps title scale, spacing, and action alignment identical across tabs.
  */
 export function PageHeader({
   kicker,
@@ -23,6 +24,7 @@ export function PageHeader({
   title,
   subtitle,
   actions,
+  as: Heading = 'h1',
   className,
 }: PageHeaderProps) {
   return (
@@ -44,9 +46,9 @@ export function PageHeader({
             {badges}
           </div>
         )}
-        <h2 className="text-xl font-bold tracking-tight text-ink sm:text-2xl">
+        <Heading className="text-xl font-bold tracking-tight text-ink sm:text-2xl">
           {title}
-        </h2>
+        </Heading>
         {subtitle && (
           <p className="mt-0.5 text-xs text-ink-mute leading-relaxed">
             {subtitle}

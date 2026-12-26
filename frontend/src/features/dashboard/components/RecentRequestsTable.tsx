@@ -96,11 +96,12 @@ export function RecentRequestsTable({
         <CardAction className="flex flex-wrap items-center gap-2">
           {/* Quick Search */}
           <div className="relative">
-            <MagnifyingGlass className="pointer-events-none absolute start-2.5 top-2.5 size-3.5 text-ink-mute" />
+            <MagnifyingGlass className="pointer-events-none absolute start-2.5 top-2.5 size-3.5 text-ink-mute" aria-hidden="true" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
+              aria-label={t('dashboard.searchRecent', 'Filter requests...')}
               placeholder={t('dashboard.searchRecent', 'Filter requests...')}
               className="glass-subtle h-8.5 w-44 rounded-xl ps-8 pe-7 text-xs text-ink outline-none placeholder:text-ink-mute/70 focus:border-accent focus:ring-2 focus:ring-accent/20 sm:w-52"
             />
@@ -109,15 +110,19 @@ export function RecentRequestsTable({
                 type="button"
                 onClick={() => setSearchTerm('')}
                 aria-label={t('common.clear', 'Clear')}
-                className="absolute end-2 top-2.5 cursor-pointer text-ink-mute hover:text-ink"
+                className="absolute end-2 top-2.5 cursor-pointer rounded text-ink-mute outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-[#e3242c]"
               >
-                <X className="size-3.5" />
+                <X className="size-3.5" aria-hidden="true" />
               </button>
             )}
           </div>
 
           {/* Quick Status Filter */}
-          <div className="glass-subtle inline-flex items-center rounded-xl p-0.5 text-[11px] font-medium">
+          <div
+            role="group"
+            aria-label={t('dashboard.filterRecentStatus', 'Filter recent requests by status')}
+            className="glass-subtle inline-flex items-center rounded-xl p-0.5 text-[11px] font-medium"
+          >
             {(
               [
                 { key: 'ALL', label: t('common.all', 'All') },
@@ -128,9 +133,10 @@ export function RecentRequestsTable({
               <button
                 key={opt.key}
                 type="button"
+                aria-pressed={quickFilter === opt.key}
                 onClick={() => setQuickFilter(opt.key)}
                 className={cn(
-                  'cursor-pointer rounded-lg px-2.5 py-1 transition-all',
+                  'cursor-pointer rounded-lg px-2.5 py-1 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[#e3242c]',
                   quickFilter === opt.key
                     ? 'bg-white font-semibold text-[#07080c]'
                     : 'text-zinc-400 hover:text-white',
@@ -182,16 +188,22 @@ export function RecentRequestsTable({
                 </TableRow>
               ))
             ) : filteredRows.length > 0 ? (
-              filteredRows.map((req) => (
-                <TableRow
-                  key={req.id}
-                  onClick={() =>
-                    navigate(
-                      `/requests/${req.id}?bankId=${req.bankId || queryBankId || activeBankId || ''}`,
-                    )
-                  }
-                  className="cursor-pointer"
-                >
+              filteredRows.map((req) => {
+                const detailUrl = `/requests/${req.id}?bankId=${req.bankId || queryBankId || activeBankId || ''}`
+                return (
+                  <TableRow
+                    key={req.id}
+                    tabIndex={0}
+                    onClick={() => navigate(detailUrl)}
+                    onKeyDown={(e) => {
+                      if (e.target !== e.currentTarget) return
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        navigate(detailUrl)
+                      }
+                    }}
+                    className="cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#e3242c]"
+                  >
                   <TableCell className="font-mono text-xs font-bold text-accent">
                     {req.requestNumber}
                   </TableCell>
@@ -248,12 +260,13 @@ export function RecentRequestsTable({
                       }}
                       className="h-7.5 rounded-lg px-2.5 text-[11px]"
                     >
-                      <Eye className="size-3.5" />
+                      <Eye className="size-3.5" aria-hidden="true" />
                       <span>{t('common.details', 'Details')}</span>
                     </Button>
                   </TableCell>
                 </TableRow>
-              ))
+                )
+              })
             ) : (
               <TableRow>
                 <TableCell

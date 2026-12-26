@@ -103,7 +103,7 @@ export function BentoActivityHeatmap({
             <div className="space-y-1.5">
               {matrix.map((row, rIdx) => (
                 <div key={STAGE_LABELS[rIdx]} className="flex items-center gap-2">
-                  <span className="w-10 shrink-0 font-mono text-[10px] text-zinc-500">
+                  <span className="w-10 shrink-0 font-mono text-[10px] text-zinc-400">
                     {STAGE_LABELS[rIdx]}
                   </span>
                   <div className="grid flex-1 grid-cols-7 gap-1.5">
@@ -129,7 +129,7 @@ export function BentoActivityHeatmap({
             {/* Weekday Footer Labels */}
             <div className="flex items-center gap-2 pt-1">
               <span className="w-10 shrink-0" />
-              <div className="grid flex-1 grid-cols-7 gap-1.5 text-center font-mono text-[10px] text-zinc-500">
+              <div className="grid flex-1 grid-cols-7 gap-1.5 text-center font-mono text-[10px] text-zinc-400">
                 {WEEK_DAYS.map((day) => (
                   <span key={day}>{day}</span>
                 ))}
