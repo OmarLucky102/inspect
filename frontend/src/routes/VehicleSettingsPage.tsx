@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, useParams } from 'react-router-dom';
 import {
@@ -12,12 +13,34 @@ import { cn } from '@/lib/cn';
 import { useWorkspace } from '@/features/workspaces/workspace-context';
 import { ErrorView } from '@/components/errors/ErrorView';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { Skeleton } from '@/components/ui/skeleton';
 import { VehicleSettingsOverview } from '@/features/vehicle-settings/components/VehicleSettingsOverview';
-import { BrandManagementTab } from '@/features/vehicle-settings/components/BrandManagementTab';
-import { ColorManagementTab } from '@/features/vehicle-settings/components/ColorManagementTab';
-import { TrimManagementTab } from '@/features/vehicle-settings/components/TrimManagementTab';
-import { CategoryManagementTab } from '@/features/vehicle-settings/components/CategoryManagementTab';
-import { SunroofManagementTab } from '@/features/vehicle-settings/components/SunroofManagementTab';
+
+const BrandManagementTab = lazy(() =>
+  import('@/features/vehicle-settings/components/BrandManagementTab').then((m) => ({
+    default: m.BrandManagementTab,
+  })),
+);
+const ColorManagementTab = lazy(() =>
+  import('@/features/vehicle-settings/components/ColorManagementTab').then((m) => ({
+    default: m.ColorManagementTab,
+  })),
+);
+const TrimManagementTab = lazy(() =>
+  import('@/features/vehicle-settings/components/TrimManagementTab').then((m) => ({
+    default: m.TrimManagementTab,
+  })),
+);
+const CategoryManagementTab = lazy(() =>
+  import('@/features/vehicle-settings/components/CategoryManagementTab').then((m) => ({
+    default: m.CategoryManagementTab,
+  })),
+);
+const SunroofManagementTab = lazy(() =>
+  import('@/features/vehicle-settings/components/SunroofManagementTab').then((m) => ({
+    default: m.SunroofManagementTab,
+  })),
+);
 
 type VehicleSettingsSection =
   | 'makes'
@@ -146,13 +169,20 @@ export function VehicleSettingsPage() {
       <VehicleSettingsOverview />
 
       {/* Active Section Content */}
-      <div>
+      <Suspense
+        fallback={
+          <div className="rounded-2xl border border-white/[0.08] bg-[#0d0f14] p-6 space-y-4">
+            <Skeleton className="h-6 w-48" />
+            <Skeleton className="h-44 w-full rounded-xl" />
+          </div>
+        }
+      >
         {activeSection === 'makes' && <BrandManagementTab />}
         {activeSection === 'trims' && <TrimManagementTab />}
         {activeSection === 'categories' && <CategoryManagementTab />}
         {activeSection === 'sunroofs' && <SunroofManagementTab />}
         {activeSection === 'colors' && <ColorManagementTab />}
-      </div>
+      </Suspense>
     </div>
   );
 }

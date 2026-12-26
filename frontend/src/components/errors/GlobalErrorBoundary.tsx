@@ -1,5 +1,8 @@
-import React, { Component, type ReactNode } from 'react';
-import { ErrorView } from './ErrorView';
+import React, { Component, lazy, Suspense, type ReactNode } from 'react';
+
+const LazyErrorView = lazy(() =>
+  import('./ErrorView').then((m) => ({ default: m.ErrorView })),
+);
 
 interface Props {
   children: ReactNode;
@@ -38,13 +41,21 @@ export class GlobalErrorBoundary extends Component<Props, State> {
       return (
         <div className="flex min-h-screen w-full items-center justify-center bg-paper/60 p-4">
           <div className="w-full max-w-2xl">
-            <ErrorView
-              status={500}
-              error={this.state.error}
-              onRetry={this.handleReset}
-              backUrl="/"
-              backLabel="Return Home"
-            />
+            <Suspense
+              fallback={
+                <div className="rounded-2xl border border-hairline bg-[#0d0f14] p-8 text-center text-sm text-zinc-300">
+                  Something went wrong. Please reload the page.
+                </div>
+              }
+            >
+              <LazyErrorView
+                status={500}
+                error={this.state.error}
+                onRetry={this.handleReset}
+                backUrl="/"
+                backLabel="Return Home"
+              />
+            </Suspense>
           </div>
         </div>
       );

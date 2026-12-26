@@ -1,10 +1,10 @@
+import { Suspense, type JSX } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
-import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/features/auth/auth-context';
 import { Button } from '@/components/ui/button';
 import { AppShellSkeleton } from '@/components/layout/AppShellSkeleton';
-import { ErrorPage } from './ErrorPage';
+import { LazyErrorPage } from '@/lib/route-loaders';
 
 export function ProtectedRoute({ children }: { children: JSX.Element }) {
   const { status, retry, sessionExpired, clearSessionExpired } = useAuth();
@@ -16,15 +16,17 @@ export function ProtectedRoute({ children }: { children: JSX.Element }) {
   if (status === 'unauthenticated') {
     if (sessionExpired) {
       return (
-        <ErrorPage
-          status={401}
-          standalone
-          onRetry={retry}
-          onSignIn={() => {
-            clearSessionExpired();
-            void navigate('/login', { replace: true, state: { from: location } });
-          }}
-        />
+        <Suspense fallback={<AppShellSkeleton />}>
+          <LazyErrorPage
+            status={401}
+            standalone
+            onRetry={retry}
+            onSignIn={() => {
+              clearSessionExpired();
+              void navigate('/login', { replace: true, state: { from: location } });
+            }}
+          />
+        </Suspense>
       );
     }
     return <Navigate to="/login" replace state={{ from: location }} />;
