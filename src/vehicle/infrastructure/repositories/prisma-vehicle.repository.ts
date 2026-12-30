@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import type { Prisma } from '@prisma/client';
 import { PrismaService } from '../../../database/prisma.service';
 import type { IVehicleRepository } from '../../domain/repositories/vehicle.repository.interface';
 import { Vehicle } from '../../domain/entities/vehicle.entity';
@@ -28,8 +29,9 @@ export class PrismaVehicleRepository implements IVehicleRepository {
     });
   }
 
-  async update(vehicle: Vehicle): Promise<void> {
-    await this.prisma.vehicle.update({
+  async update(vehicle: Vehicle, tx?: Prisma.TransactionClient): Promise<void> {
+    const client = tx ?? this.prisma;
+    await client.vehicle.update({
       where: { id: vehicle.id },
       data: VehicleMapper.toUpdateData(vehicle),
     });
