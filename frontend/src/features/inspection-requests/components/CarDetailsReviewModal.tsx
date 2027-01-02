@@ -169,6 +169,9 @@ export const CarDetailsReviewModal: React.FC<CarDetailsReviewModalProps> = ({
     details.vehicle?.carInterior || '',
   );
   const trimId = details.vehicle?.trim?.id || undefined;
+  const [trimId, setTrimId] = useState<string>(
+    details.vehicle?.trim?.id || '',
+  );
   const [notes, setNotes] = useState<string>('');
 
   // Lightbox State
@@ -268,6 +271,17 @@ export const CarDetailsReviewModal: React.FC<CarDetailsReviewModalProps> = ({
     }));
   }, [lookups?.carInteriorTypes, isArabic]);
 
+  const trimOptions = useMemo<SelectOption[]>(() => {
+    if (lookups?.trims && lookups.trims.length > 0) {
+      return lookups.trims.map((trim) => ({
+        value: trim.id,
+        label: isArabic && trim.nameAr ? trim.nameAr : trim.name,
+        secondaryLabel: isArabic && trim.nameAr ? trim.name : undefined,
+      }));
+    }
+    return [];
+  }, [lookups?.trims, isArabic]);
+
   // 2. Fetch Side Evidence Media (Odometer & Sunroof photos)
   const { data: evidenceMedia = [], isLoading: isLoadingMedia } = useQuery({
     queryKey: ['inspection-evidence-media', requestId],
@@ -329,6 +343,16 @@ export const CarDetailsReviewModal: React.FC<CarDetailsReviewModalProps> = ({
       carInteriorOptions.find((o) => o.value === carInterior)?.label || '—'
     );
   }, [carInteriorOptions, carInterior]);
+
+  const selectedTrimLabel = useMemo(() => {
+    return (
+      trimOptions.find((o) => o.value === trimId)?.label ||
+      (isArabic && details.vehicle?.trim?.nameAr
+        ? details.vehicle.trim.nameAr
+        : details.vehicle?.trim?.name) ||
+      '—'
+    );
+  }, [trimOptions, trimId, details.vehicle?.trim, isArabic]);
 
   // 4. Submit Mutation
   const submitMutation = useMutation({
@@ -952,6 +976,38 @@ export const CarDetailsReviewModal: React.FC<CarDetailsReviewModalProps> = ({
                   )}
                 </div>
 
+                {/* Vehicle Trim Card (affects market valuation) */}
+                <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900/30 p-5 space-y-2">
+                  <label className="text-xs font-semibold text-neutral-800 dark:text-neutral-200 flex items-center gap-1.5">
+                    <SlidersHorizontal className="size-3.5 text-[#c12227] dark:text-red-400" />
+                    {isArabic ? 'فئة السيارة (Trim)' : 'Vehicle Trim'}
+                  </label>
+                  <Select
+                    portal={false}
+                    size="md"
+                    searchable="auto"
+                    clearable
+                    value={trimId}
+                    onChange={(val) => setTrimId(val)}
+                    options={trimOptions}
+                    placeholder={
+                      isLoadingLookups
+                        ? isArabic
+                          ? 'جاري تحميل الفئات...'
+                          : 'Loading trims...'
+                        : isArabic
+                          ? 'اختر فئة السيارة...'
+                          : 'Select vehicle trim...'
+                    }
+                    className="w-full bg-white dark:bg-neutral-900"
+                  />
+                  <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
+                    {isArabic
+                      ? 'تأكيد الفئة الفعلية للسيارة يؤثر مباشرة على القيمة السوقية المقترحة.'
+                      : 'Confirming the actual trim directly affects the proposed market valuation.'}
+                  </p>
+                </div>
+
                 {/* Reviewer Notes Card */}
                 <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900/30 p-5 space-y-2">
                   <label className="text-xs font-semibold text-neutral-800 dark:text-neutral-200 flex items-center gap-1.5">
@@ -1034,6 +1090,15 @@ export const CarDetailsReviewModal: React.FC<CarDetailsReviewModalProps> = ({
                       </p>
                     </div>
                     <div className="col-span-2">
+                    <div>
+                      <p className="text-[11px] text-neutral-400">
+                        {isArabic ? 'الفئة (Trim)' : 'Trim'}
+                      </p>
+                      <p className="text-xs font-semibold text-neutral-900 dark:text-white truncate">
+                        {selectedTrimLabel}
+                      </p>
+                    </div>
+                    <div>
                       <p className="text-[11px] text-neutral-400">
                         {isArabic ? 'القيمة المقترحة' : 'Proposed Value'}
                       </p>
