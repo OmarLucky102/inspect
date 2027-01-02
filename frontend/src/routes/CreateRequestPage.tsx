@@ -12,7 +12,6 @@ import {
   ListChecks,
   MapPin,
   Plus,
-  SlidersHorizontal,
   Shapes,
   Sun,
   X,

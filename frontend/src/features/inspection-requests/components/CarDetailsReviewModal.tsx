@@ -168,7 +168,6 @@ export const CarDetailsReviewModal: React.FC<CarDetailsReviewModalProps> = ({
   const [carInterior, setCarInterior] = useState<string>(
     details.vehicle?.carInterior || '',
   );
-  const trimId = details.vehicle?.trim?.id || undefined;
   const [trimId, setTrimId] = useState<string>(
     details.vehicle?.trim?.id || '',
   );
@@ -1089,7 +1088,6 @@ export const CarDetailsReviewModal: React.FC<CarDetailsReviewModalProps> = ({
                         {selectedInteriorLabel}
                       </p>
                     </div>
-                    <div className="col-span-2">
                     <div>
                       <p className="text-[11px] text-neutral-400">
                         {isArabic ? 'الفئة (Trim)' : 'Trim'}
