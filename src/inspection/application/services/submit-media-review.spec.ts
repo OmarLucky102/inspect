@@ -184,7 +184,7 @@ describe('InspectionRequestService - submitMediaReview', () => {
         carInterior: 'FACTORY_PAINT',
       }),
     );
-    expect(mockVehicleRepo.update).toHaveBeenCalledWith(vehicle);
+    expect(mockVehicleRepo.update).toHaveBeenCalledWith(vehicle, mockPrisma);
 
     // Verify MarketingValueDecision saved
     expect(mockMarketingDecisionRepo.save).toHaveBeenCalledWith(

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, useInRouterContext } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -33,6 +33,19 @@ export interface ErrorViewProps {
   compact?: boolean;
   showHomeButton?: boolean;
   className?: string;
+}
+
+const BUNGEE_FONT_ID = 'bungee-error-font';
+
+function ensureBungeeFontLoaded(): void {
+  if (typeof document === 'undefined' || document.getElementById(BUNGEE_FONT_ID)) {
+    return;
+  }
+  const link = document.createElement('link');
+  link.id = BUNGEE_FONT_ID;
+  link.rel = 'stylesheet';
+  link.href = 'https://fonts.googleapis.com/css2?family=Bungee&display=swap';
+  document.head.appendChild(link);
 }
 
 type SafeNavigateFn = (to: string | number) => void;
@@ -86,6 +99,10 @@ function ErrorViewInner({
   const { t, i18n } = useTranslation();
   const isArabic = i18n.language?.toLowerCase().startsWith('ar');
   const [showDetails, setShowDetails] = useState(false);
+
+  useEffect(() => {
+    ensureBungeeFontLoaded();
+  }, []);
 
   // Normalize error if provided
   const parsed: AppError | null = error ? parseApiError(error) : null;

@@ -1199,7 +1199,7 @@ export class InspectionRequestService {
                 ? { carInterior: dto.carInterior || null }
                 : {}),
             });
-            await this.vehicleRepository.update(vehicle);
+            await this.vehicleRepository.update(vehicle, tx);
           }
         }
 

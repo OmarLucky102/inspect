@@ -14,7 +14,7 @@ export function Card({
     <div
       data-slot="card"
       className={cn(
-        'relative flex flex-col rounded-2xl text-ink transition-all duration-300',
+        'relative flex flex-col rounded-2xl text-ink transition-[transform,border-color,box-shadow,background-color] duration-200',
         variant === 'glass' && 'glass-card',
         variant === 'interactive' && 'glass-card glass-card-hover',
         variant === 'subtle' && 'glass-subtle',

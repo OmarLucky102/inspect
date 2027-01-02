@@ -2020,66 +2020,6 @@ export function CompleteMediaReviewWizard({
 
   return (
     <>
-      {/* Liquid Glass Optical Filters Definition */}
-      <svg
-        className="pointer-events-none absolute -z-50 h-0 w-0 opacity-0 overflow-hidden"
-        aria-hidden="true"
-        style={{ position: 'absolute', width: 0, height: 0 }}
-      >
-        <defs>
-          <filter
-            id="container-glass"
-            x="-10%"
-            y="-10%"
-            width="120%"
-            height="120%"
-            colorInterpolationFilters="sRGB"
-          >
-            <feTurbulence
-              type="fractalNoise"
-              baseFrequency="0.008 0.008"
-              numOctaves="2"
-              seed="92"
-              result="noise"
-            />
-            <feGaussianBlur in="noise" stdDeviation="0.02" result="blur" />
-            <feDisplacementMap
-              in="SourceGraphic"
-              in2="blur"
-              scale="38"
-              xChannelSelector="R"
-              yChannelSelector="G"
-              result="disp"
-            />
-            <feGaussianBlur in="disp" stdDeviation="0.02" result="smooth" />
-          </filter>
-          <filter
-            id="btn-glass"
-            x="-15%"
-            y="-15%"
-            width="130%"
-            height="130%"
-            colorInterpolationFilters="sRGB"
-          >
-            <feTurbulence
-              type="fractalNoise"
-              baseFrequency="0.012 0.012"
-              numOctaves="2"
-              seed="42"
-              result="noise"
-            />
-            <feGaussianBlur in="noise" stdDeviation="0.02" result="blur" />
-            <feDisplacementMap
-              in="SourceGraphic"
-              in2="blur"
-              scale="24"
-              xChannelSelector="R"
-              yChannelSelector="G"
-            />
-          </filter>
-        </defs>
-      </svg>
-
       <Sheet open={isOpen} onOpenChange={setIsOpen}>
         <SheetTrigger asChild>
           {trigger || (

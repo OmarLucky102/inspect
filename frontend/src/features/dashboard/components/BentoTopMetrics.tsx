@@ -113,10 +113,10 @@ export function BentoTopMetrics({
               <button
                 type="button"
                 onClick={() => navigate(card.to)}
-                aria-label={card.label}
-                className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/[0.08] bg-[#141720] text-zinc-400 transition-colors hover:border-white/25 hover:bg-[#ffffff] hover:text-[#07080c]"
+                aria-label={`${t('common.view', 'View')} ${card.label}`}
+                className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/[0.08] bg-[#141720] text-zinc-400 transition-colors outline-none hover:border-white/25 hover:bg-[#ffffff] hover:text-[#07080c] focus-visible:ring-2 focus-visible:ring-[#e3242c]"
               >
-                <ArrowUpRight className="size-3.5 rtl:-rotate-90" />
+                <ArrowUpRight className="size-3.5 rtl:-rotate-90" aria-hidden="true" />
               </button>
             </div>
 

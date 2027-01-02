@@ -1,3 +1,4 @@
+import type { RefObject } from 'react';
 import { CircleNotch, List, SignOut } from '@phosphor-icons/react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -5,6 +6,7 @@ import { useLogout } from '@/features/auth/use-logout';
 import { useWorkspace } from '@/features/workspaces/workspace-context';
 import { getCdnAsset } from '@/lib/assets';
 import { cn } from '@/lib/cn';
+import { prefetchRoute } from '@/lib/route-loaders';
 import { TOP_NAV_ITEMS } from './nav';
 import { BankWorkspaceDropdown } from './BankWorkspaceDropdown';
 import { LanguageToggle } from './LanguageToggle';
@@ -12,11 +14,12 @@ import { UserProfileDropdown } from './UserProfileDropdown';
 
 interface AdminHeaderProps {
   onMenu: () => void;
+  menuButtonRef?: RefObject<HTMLButtonElement | null>;
   title?: string;
   meta?: string;
 }
 
-export function AdminHeader({ onMenu }: AdminHeaderProps) {
+export function AdminHeader({ onMenu, menuButtonRef }: AdminHeaderProps) {
   const { t } = useTranslation();
   const { user } = useWorkspace();
   const { pathname } = useLocation();
@@ -43,10 +46,11 @@ export function AdminHeader({ onMenu }: AdminHeaderProps) {
         {/* Left: Brand Lockup (Logo + EuroInspect 360) */}
         <div className="flex min-w-0 items-center gap-2.5">
           <button
+            ref={menuButtonRef}
             type="button"
             onClick={onMenu}
             aria-label={t('nav.openNavigation', 'Open navigation')}
-            className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-white/[0.08] bg-[#0f1117] text-zinc-300 transition-colors hover:border-white/20 hover:text-white lg:hidden"
+            className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-white/[0.08] bg-[#0f1117] text-zinc-300 transition-colors outline-none hover:border-white/20 hover:text-white focus-visible:ring-2 focus-visible:ring-[#e3242c] lg:hidden"
           >
             <List className="size-5" aria-hidden />
           </button>
@@ -91,6 +95,8 @@ export function AdminHeader({ onMenu }: AdminHeaderProps) {
                 key={item.to}
                 to={item.to}
                 end={item.end}
+                onMouseEnter={() => prefetchRoute(item.to)}
+                onFocus={() => prefetchRoute(item.to)}
                 className={cn(
                   'inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs transition-all duration-150 outline-none focus-visible:ring-2 focus-visible:ring-[#e3242c]',
                   active
@@ -128,7 +134,7 @@ export function AdminHeader({ onMenu }: AdminHeaderProps) {
             disabled={logoutMutation.isPending}
             title={t('common.signOut', 'Sign out')}
             aria-label={t('common.signOut', 'Sign out')}
-            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-white/[0.09] bg-[#0e1016] px-3 text-xs font-medium text-zinc-300 transition-colors hover:border-white/20 hover:bg-[#161923] hover:text-white disabled:opacity-50"
+            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-white/[0.09] bg-[#0e1016] px-3 text-xs font-medium text-zinc-300 transition-colors outline-none hover:border-white/20 hover:bg-[#161923] hover:text-white focus-visible:ring-2 focus-visible:ring-[#e3242c] disabled:opacity-50"
           >
             {logoutMutation.isPending ? (
               <CircleNotch className="size-3.5 animate-spin" aria-hidden />

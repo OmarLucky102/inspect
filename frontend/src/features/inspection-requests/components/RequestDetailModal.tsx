@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback, type ReactNode } from 'react';
+import { lazy, Suspense, useState, useMemo, useCallback, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -43,8 +43,16 @@ import {
 import { fetchBankMembers } from '@/features/banks/api';
 import { fetchRepresentatives } from '@/features/representatives/api';
 import { useWorkspace } from '@/features/workspaces/workspace-context';
-import { CompleteMediaReviewWizard } from './CompleteMediaReviewWizard';
-import { CarDetailsReviewModal } from './CarDetailsReviewModal';
+const CompleteMediaReviewWizard = lazy(() =>
+  import('./CompleteMediaReviewWizard').then((m) => ({
+    default: m.CompleteMediaReviewWizard,
+  })),
+);
+const CarDetailsReviewModal = lazy(() =>
+  import('./CarDetailsReviewModal').then((m) => ({
+    default: m.CarDetailsReviewModal,
+  })),
+);
 import {
   RepresentativeSelect,
   type RepresentativeOption,
@@ -934,36 +942,44 @@ export function RequestDetailModal({
                 {/* Under Review: If media review is pending, show primary wizard button; if completed, show Edit Media trigger */}
                 {details?.currentStatus === 'UNDER_REVIEW' &&
                   (isReviewer || isSuperAdmin) && (
-                    <CompleteMediaReviewWizard
-                      requestId={details?.requestNumber || requestId}
-                      inspectionId={details?.id || requestId}
-                      bankId={activeBankId || details?.bankId}
-                      vehicleName={
-                        details
-                          ? [
-                              details.vehicle?.manufactureYear,
-                              details.vehicle?.brand?.name,
-                              details.vehicle?.model?.name,
-                            ]
-                              .filter(Boolean)
-                              .join(' ')
-                          : undefined
+                    <Suspense
+                      fallback={
+                        <GlassButton size="sm" intent="neutral" disabled>
+                          {isArabic ? 'جاري التحميل…' : 'Loading…'}
+                        </GlassButton>
                       }
-                      initialMileage={details?.vehicle?.mileage}
-                      onMediaChange={handleDashboardMediaChange}
-                      onCompleted={handleDashboardMediaCompleted}
-                      trigger={
-                        hasUploadedPhotos ? (
-                          <GlassButton
-                            size="sm"
-                            intent="neutral"
-                            icon={<Camera className="size-3" />}
-                          >
-                            {isArabic ? 'تعديل وسائط الفحص' : 'Edit Media'}
-                          </GlassButton>
-                        ) : undefined
-                      }
-                    />
+                    >
+                      <CompleteMediaReviewWizard
+                        requestId={details?.requestNumber || requestId}
+                        inspectionId={details?.id || requestId}
+                        bankId={activeBankId || details?.bankId}
+                        vehicleName={
+                          details
+                            ? [
+                                details.vehicle?.manufactureYear,
+                                details.vehicle?.brand?.name,
+                                details.vehicle?.model?.name,
+                              ]
+                                .filter(Boolean)
+                                .join(' ')
+                            : undefined
+                        }
+                        initialMileage={details?.vehicle?.mileage}
+                        onMediaChange={handleDashboardMediaChange}
+                        onCompleted={handleDashboardMediaCompleted}
+                        trigger={
+                          hasUploadedPhotos ? (
+                            <GlassButton
+                              size="sm"
+                              intent="neutral"
+                              icon={<Camera className="size-3" />}
+                            >
+                              {isArabic ? 'تعديل وسائط الفحص' : 'Edit Media'}
+                            </GlassButton>
+                          ) : undefined
+                        }
+                      />
+                    </Suspense>
                   )}
 
                 {availableActions.map((act, idx) => (
@@ -2868,14 +2884,16 @@ export function RequestDetailModal({
 
       {/* CAR DETAILS & VALUATION REVIEW MODAL */}
       {isCarDetailsModalOpen && details && activeBankId && (
-        <CarDetailsReviewModal
-          isOpen={isCarDetailsModalOpen}
-          onClose={() => setIsCarDetailsModalOpen(false)}
-          bankId={activeBankId}
-          requestId={requestId}
-          details={details}
-          onSuccess={() => void refetchDetails()}
-        />
+        <Suspense fallback={null}>
+          <CarDetailsReviewModal
+            isOpen={isCarDetailsModalOpen}
+            onClose={() => setIsCarDetailsModalOpen(false)}
+            bankId={activeBankId}
+            requestId={requestId}
+            details={details}
+            onSuccess={() => void refetchDetails()}
+          />
+        </Suspense>
       )}
     </div>
   );

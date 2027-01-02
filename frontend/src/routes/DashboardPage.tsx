@@ -184,7 +184,7 @@ export function DashboardPage() {
                 onClick={() => setPeriodDays(opt.value)}
                 aria-pressed={periodDays === opt.value}
                 className={cn(
-                  'cursor-pointer rounded-full px-3 py-1 font-medium transition-colors',
+                  'cursor-pointer rounded-full px-3 py-1 font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[#e3242c]',
                   periodDays === opt.value
                     ? 'bg-[#ffffff] font-semibold text-[#07080c]'
                     : 'text-zinc-400 hover:text-white',
@@ -199,7 +199,7 @@ export function DashboardPage() {
             type="button"
             onClick={() => void refetch()}
             disabled={isRefetching}
-            className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full border border-white/[0.09] bg-[#0d0f14] text-zinc-400 transition-colors hover:border-white/25 hover:text-white disabled:opacity-60"
+            className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full border border-white/[0.09] bg-[#0d0f14] text-zinc-400 transition-colors outline-none hover:border-white/25 hover:text-white focus-visible:ring-2 focus-visible:ring-[#e3242c] disabled:opacity-60"
             title={t('dashboard.refreshAnalytics', 'Refresh analytics data')}
             aria-label={t(
               'dashboard.refreshAnalytics',

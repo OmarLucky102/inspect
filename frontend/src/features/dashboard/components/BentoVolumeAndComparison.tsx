@@ -195,8 +195,8 @@ export function BentoVolumeAndComparison({
               </AreaChart>
             </ChartContainer>
           ) : (
-            <div className="flex h-full flex-col items-center justify-center text-xs text-zinc-500">
-              <Car className="mb-2 size-8 text-zinc-600" />
+            <div className="flex h-full flex-col items-center justify-center text-xs text-zinc-400">
+              <Car className="mb-2 size-8 text-zinc-500" aria-hidden="true" />
               {t('dashboard.noRequestsPeriod', 'No vehicle activity in this period')}
             </div>
           )}

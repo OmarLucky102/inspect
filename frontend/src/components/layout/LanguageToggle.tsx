@@ -53,14 +53,15 @@ export function LanguageSelector({
               key={lang.code}
               type="button"
               onClick={() => handleSelectLanguage(lang.code)}
+              aria-pressed={isSelected}
               className={cn(
-                'flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-medium transition-all cursor-pointer',
+                'flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-medium transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#e3242c]',
                 isSelected
                   ? 'bg-white text-ink shadow-xs border border-hairline/80 font-semibold'
                   : 'text-ink-mute hover:text-ink hover:bg-white/40',
               )}
             >
-              <span>{lang.flag}</span>
+              <span aria-hidden="true">{lang.flag}</span>
               <span>{lang.nativeName}</span>
             </button>
           )
@@ -173,15 +174,17 @@ export function LanguageToggle({ className }: { className?: string }) {
       <button
         type="button"
         onClick={toggleLanguage}
-        className="glass-subtle flex h-9 items-center gap-1.5 rounded-xl px-2.5 text-xs font-medium text-ink-soft transition-all hover:text-ink cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        className="glass-subtle flex h-9 items-center gap-1.5 rounded-xl px-2.5 text-xs font-medium text-ink-soft transition-colors hover:text-ink cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#e3242c]"
         title={`Current language: ${activeObj.nativeName}. Click to switch to ${
           currentLang === 'en' ? 'العربية' : 'English'
         }`}
-        aria-label="Switch Language"
       >
-        <Globe className="size-4 text-accent" />
+        <Globe className="size-4 text-accent" aria-hidden="true" />
         <span className="font-semibold">{currentLang === 'en' ? 'EN' : 'عربي'}</span>
-        <span className="text-sm leading-none opacity-80">{activeObj.flag}</span>
+        <span className="sr-only">
+          {currentLang === 'en' ? '— Switch language to Arabic' : '— التبديل إلى الإنجليزية'}
+        </span>
+        <span className="text-sm leading-none opacity-85" aria-hidden="true">{activeObj.flag}</span>
       </button>
     </div>
   )

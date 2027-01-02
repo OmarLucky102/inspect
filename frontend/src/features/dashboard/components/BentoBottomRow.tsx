@@ -226,7 +226,7 @@ export function BentoBottomRow({
                   </div>
                 ))
               ) : (
-                <p className="text-xs text-zinc-500">
+                <p className="text-xs text-zinc-400">
                   {t('dashboard.noCategoriesData', 'No vehicle segments logged yet')}
                 </p>
               )}
@@ -262,10 +262,10 @@ export function BentoBottomRow({
           <button
             type="button"
             onClick={() => navigate('/requests')}
-            aria-label={t('dashboard.qualityTitle', 'Audit Quality Score')}
-            className="flex size-8 cursor-pointer items-center justify-center rounded-full border border-white/[0.08] bg-[#141720] text-zinc-400 transition-colors hover:border-white/25 hover:bg-[#ffffff] hover:text-[#07080c]"
+            aria-label={`${t('common.view', 'View')} ${t('dashboard.qualityTitle', 'Audit Quality Score')}`}
+            className="flex size-8 cursor-pointer items-center justify-center rounded-full border border-white/[0.08] bg-[#141720] text-zinc-400 transition-colors outline-none hover:border-white/25 hover:bg-[#ffffff] hover:text-[#07080c] focus-visible:ring-2 focus-visible:ring-[#e3242c]"
           >
-            <ArrowUpRight className="size-3.5 rtl:-rotate-90" />
+            <ArrowUpRight className="size-3.5 rtl:-rotate-90" aria-hidden="true" />
           </button>
         </div>
 

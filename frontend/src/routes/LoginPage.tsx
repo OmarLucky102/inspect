@@ -197,11 +197,11 @@ export function LoginPage() {
         </div>
 
         {/* Minimal Footer */}
-        <footer className="flex shrink-0 flex-col gap-1 border-t border-white/[0.07] pt-3 text-[11px] text-zinc-500 sm:flex-row sm:items-center sm:justify-between">
+        <footer className="flex shrink-0 flex-col gap-1 border-t border-white/[0.07] pt-3 text-[11px] text-zinc-400 sm:flex-row sm:items-center sm:justify-between">
           <p>© 2026 EUROINSPECT 360 · EURO ASSIST PARTNER NETWORK</p>
-          <div className="flex items-center gap-3 font-mono text-[10px]">
+          <div className="flex items-center gap-3 font-mono text-[10px] text-zinc-400">
             <span>AUDIT PROTOCOL V2.4</span>
-            <span className="size-1 rounded-full bg-zinc-700" />
+            <span className="size-1 rounded-full bg-zinc-600" aria-hidden="true" />
             <span>ZERO-TRUST SCOPED</span>
           </div>
         </footer>

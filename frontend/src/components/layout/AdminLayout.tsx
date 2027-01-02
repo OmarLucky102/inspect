@@ -1,17 +1,40 @@
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { X } from '@phosphor-icons/react';
 import { useWorkspace } from '@/features/workspaces/workspace-context';
 import { getCdnAsset } from '@/lib/assets';
 import { cn } from '@/lib/cn';
+import { prefetchRoute } from '@/lib/route-loaders';
+import { Skeleton } from '@/components/ui/skeleton';
 import { AdminHeader } from './AdminHeader';
 import { LanguageSelector } from './LanguageToggle';
 import { TOP_NAV_ITEMS } from './nav';
 
+function RouteContentFallback() {
+  return (
+    <div className="space-y-4 animate-in fade-in-0 duration-150" role="status" aria-label="Loading view">
+      <div className="rounded-2xl border border-white/[0.08] bg-[#0d0f14] p-5 space-y-2.5">
+        <Skeleton className="h-4 w-32" />
+        <Skeleton className="h-7 w-56" />
+        <Skeleton className="h-3.5 w-80 max-w-full" />
+      </div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <Skeleton className="h-28 rounded-2xl" />
+        <Skeleton className="h-28 rounded-2xl" />
+        <Skeleton className="h-28 rounded-2xl" />
+      </div>
+      <Skeleton className="h-64 rounded-2xl" />
+    </div>
+  );
+}
+
 /** Protected shell: clean matte top-bar navigation + mobile drawer + routed content. */
 export function AdminLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const wasMobileOpenRef = useRef(false);
   const { user } = useWorkspace();
   const { pathname } = useLocation();
   const { t } = useTranslation();
@@ -27,12 +50,28 @@ export function AdminLayout() {
   });
 
   useEffect(() => {
-    if (!mobileOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMobileOpen(false);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    if (mobileOpen) {
+      wasMobileOpenRef.current = true;
+      const prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      const frame = requestAnimationFrame(() => {
+        closeButtonRef.current?.focus({ preventScroll: true });
+      });
+      const onKey = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') setMobileOpen(false);
+      };
+      window.addEventListener('keydown', onKey);
+      return () => {
+        cancelAnimationFrame(frame);
+        document.body.style.overflow = prevOverflow;
+        window.removeEventListener('keydown', onKey);
+      };
+    }
+
+    if (wasMobileOpenRef.current) {
+      wasMobileOpenRef.current = false;
+      menuButtonRef.current?.focus({ preventScroll: true });
+    }
   }, [mobileOpen]);
 
   return (
@@ -44,7 +83,10 @@ export function AdminLayout() {
         {t('common.skipToContent', 'Skip to main content')}
       </a>
 
-      <AdminHeader onMenu={() => setMobileOpen(true)} />
+      <AdminHeader
+        onMenu={() => setMobileOpen(true)}
+        menuButtonRef={menuButtonRef}
+      />
 
       {/* Mobile Navigation Drawer */}
       <div
@@ -53,6 +95,7 @@ export function AdminLayout() {
           mobileOpen ? 'pointer-events-auto' : 'pointer-events-none',
         )}
         aria-hidden={!mobileOpen}
+        inert={!mobileOpen}
       >
         <div
           onClick={() => setMobileOpen(false)}
@@ -69,7 +112,8 @@ export function AdminLayout() {
               : '-translate-x-full rtl:translate-x-full',
           )}
           role="dialog"
-          aria-label="Admin navigation"
+          aria-modal={mobileOpen ? 'true' : undefined}
+          aria-label={t('nav.navigationDrawer', 'Admin navigation')}
         >
           <div className="flex h-16 items-center justify-between border-b border-white/[0.08] px-4">
             <div className="flex items-center gap-2.5">
@@ -85,16 +129,17 @@ export function AdminLayout() {
               </span>
             </div>
             <button
+              ref={closeButtonRef}
               type="button"
               onClick={() => setMobileOpen(false)}
-              aria-label="Close navigation"
-              className="flex size-9 cursor-pointer items-center justify-center rounded-xl text-zinc-400 hover:bg-white/[0.06] hover:text-white"
+              aria-label={t('common.close', 'Close navigation')}
+              className="flex size-9 cursor-pointer items-center justify-center rounded-xl text-zinc-400 outline-none hover:bg-white/[0.06] hover:text-white focus-visible:ring-2 focus-visible:ring-[#e3242c]"
             >
               <X className="size-4" aria-hidden />
             </button>
           </div>
 
-          <nav className="flex-1 overflow-y-auto p-3 space-y-1">
+          <nav className="flex-1 overflow-y-auto p-3 space-y-1" aria-label={t('nav.mobileNavigation', 'Mobile navigation')}>
             {visibleNavItems.map((item) => {
               const Icon = item.icon;
               const active = item.end
@@ -105,9 +150,11 @@ export function AdminLayout() {
                   key={item.to}
                   to={item.to}
                   end={item.end}
+                  onMouseEnter={() => prefetchRoute(item.to)}
+                  onFocus={() => prefetchRoute(item.to)}
                   onClick={() => setMobileOpen(false)}
                   className={cn(
-                    'flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors',
+                    'flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[#e3242c]',
                     active
                       ? 'bg-white font-semibold text-[#07080c]'
                       : 'text-zinc-400 hover:bg-white/[0.05] hover:text-white',
@@ -140,10 +187,13 @@ export function AdminLayout() {
 
       <main
         id="main-content"
-        className="w-full flex-1 px-4 py-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:px-6 sm:py-6"
+        tabIndex={-1}
+        className="w-full flex-1 px-4 py-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] outline-none sm:px-6 sm:py-6"
       >
         <div className="mx-auto w-full max-w-[1400px]">
-          <Outlet />
+          <Suspense fallback={<RouteContentFallback />}>
+            <Outlet />
+          </Suspense>
         </div>
       </main>
     </div>
