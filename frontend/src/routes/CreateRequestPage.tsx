@@ -28,7 +28,6 @@ import { WorkspaceRequiredView } from '@/components/errors/WorkspaceRequiredView
 import { ErrorView } from '@/components/errors/ErrorView';
 import { parseApiError } from '@/lib/errors/app-error';
 import {
-  createVehicleTrim,
   createVehicleCategory,
   createSunroofType,
 } from '@/features/vehicle-settings/api';
@@ -162,12 +161,6 @@ function CreateRequestContent() {
     insuranceValue: '',
     specialInstructions: '',
   });
-
-  // State for adding vehicle trim on the fly
-  const [isAddTrimModalOpen, setIsAddTrimModalOpen] = useState(false);
-  const [quickTrimName, setQuickTrimName] = useState('');
-  const [quickTrimNameAr, setQuickTrimNameAr] = useState('');
-  const [quickTrimCode, setQuickTrimCode] = useState('');
 
   // State for adding vehicle category on the fly
   const [isAddCategoryModalOpen, setIsAddCategoryModalOpen] = useState(false);
@@ -330,15 +323,6 @@ function CreateRequestContent() {
     }));
   }, [lookups, isArabic]);
 
-  const trimOptions = useMemo(() => {
-    if (!lookups?.trims) return [];
-    return lookups.trims.map((t) => ({
-      value: t.id,
-      label: isArabic && t.nameAr ? t.nameAr : t.name,
-      secondaryLabel: isArabic ? t.name : (t.nameAr ?? undefined),
-    }));
-  }, [lookups, isArabic]);
-
   const sunroofOptions = useMemo(() => {
     if (!lookups?.sunroofTypes) return [];
     return lookups.sunroofTypes.map((s) => ({
@@ -443,25 +427,6 @@ function CreateRequestContent() {
       toast.error(
         getApiErrorMessage(err, 'Failed to submit inspection request'),
       ),
-  });
-
-  const addTrimMutation = useMutation({
-    mutationFn: createVehicleTrim,
-    onSuccess: (newTrim) => {
-      toast.success(`Trim "${newTrim.name}" added to list and selected!`);
-      void queryClient.invalidateQueries({ queryKey: ['vehicle', 'lookups'] });
-      void queryClient.invalidateQueries({
-        queryKey: ['vehicle', 'trims', 'admin'],
-      });
-      setVehicleForm((prev) => ({ ...prev, trimId: newTrim.id }));
-      setIsAddTrimModalOpen(false);
-      setQuickTrimName('');
-      setQuickTrimNameAr('');
-      setQuickTrimCode('');
-    },
-    onError: (err) => {
-      toast.error(getApiErrorMessage(err, 'Failed to add trim'));
-    },
   });
 
   const addCategoryMutation = useMutation({
@@ -1297,45 +1262,7 @@ function CreateRequestContent() {
                 />
               </div>
 
-              {/* 10. Trim */}
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label className="block text-xs font-medium text-ink-soft">
-                    {t('createRequest.trim', 'Vehicle Trim')}
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setQuickTrimName('');
-                      setQuickTrimNameAr('');
-                      setQuickTrimCode('');
-                      setIsAddTrimModalOpen(true);
-                    }}
-                    className="inline-flex items-center gap-1 text-[11px] font-medium text-accent hover:underline cursor-pointer"
-                  >
-                    <Plus className="size-3" />
-                    <span>{t('createRequest.addNewTrim', 'Add New Trim')}</span>
-                  </button>
-                </div>
-                <SearchableSelect
-                  options={trimOptions}
-                  value={vehicleForm.trimId}
-                  onChange={(trimId) =>
-                    setVehicleForm({ ...vehicleForm, trimId })
-                  }
-                  placeholder={t('createRequest.trimPlaceholder', 'Select trim...')}
-                  searchPlaceholder={t('createRequest.trimSearch', 'Search trim...')}
-                  onAddNew={() => {
-                    setQuickTrimName('');
-                    setQuickTrimNameAr('');
-                    setQuickTrimCode('');
-                    setIsAddTrimModalOpen(true);
-                  }}
-                  addNewText={t('createRequest.addNewTrim', 'Add new vehicle trim...')}
-                />
-              </div>
-
-              {/* 11. Sunroof Specification */}
+              {/* 10. Sunroof Specification */}
               <div>
                 <div className="flex items-center justify-between mb-1">
                   <label className="block text-xs font-medium text-ink-soft">
@@ -1489,117 +1416,6 @@ function CreateRequestContent() {
             onSubmitFinal={() => submitFinalMutation.mutate()}
             isSubmittingFinal={submitFinalMutation.isPending}
           />
-        </div>
-      )}
-
-      {/* Quick Add Trim Modal */}
-      {isAddTrimModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 backdrop-blur-xs p-4">
-          <div className="w-full max-w-md rounded-2xl border border-hairline bg-white shadow-2xl overflow-hidden animate-in fade-in-0 zoom-in-95 duration-150">
-            <div className="flex items-center justify-between border-b border-hairline px-5 py-3.5 bg-paper/50">
-              <div className="flex items-center gap-2.5">
-                <span className="flex size-7 items-center justify-center rounded-lg bg-accent text-white">
-                  <SlidersHorizontal className="size-4" />
-                </span>
-                <h3 className="font-semibold text-ink text-sm">
-                  {t('createRequest.addTrimModalTitle', 'Add Vehicle Trim to List')}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsAddTrimModalOpen(false)}
-                className="rounded-lg p-1 text-ink-mute hover:bg-paper hover:text-ink cursor-pointer"
-              >
-                <X className="size-4" />
-              </button>
-            </div>
-
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (!quickTrimName.trim()) {
-                  toast.error(isArabic ? 'يرجى إدخال اسم الفئة' : 'Please enter a trim name');
-                  return;
-                }
-                addTrimMutation.mutate({
-                  name: quickTrimName.trim(),
-                  nameAr: quickTrimNameAr.trim() || undefined,
-                  code: quickTrimCode.trim()
-                    ? quickTrimCode.trim().toUpperCase()
-                    : undefined,
-                  isActive: true,
-                });
-              }}
-              className="p-5 space-y-3.5"
-            >
-              <div>
-                <label className="block text-xs font-semibold text-ink mb-1">
-                  {t('createRequest.nameEn', 'Trim Name (English)')} *
-                </label>
-                <Input
-                  value={quickTrimName}
-                  onChange={(e) => setQuickTrimName(e.target.value)}
-                  placeholder={isArabic ? 'مثال: Highline, Sport Line' : 'e.g. Highline, Sport Line, Premier'}
-                  required
-                  autoFocus
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-ink mb-1">
-                  {t('createRequest.nameAr', 'Trim Name in Arabic (الفئة)')}
-                </label>
-                <Input
-                  value={quickTrimNameAr}
-                  onChange={(e) => setQuickTrimNameAr(e.target.value)}
-                  placeholder={isArabic ? 'مثال: هاي لاين، سبورت، الفئة الأولى' : 'e.g. هاي لاين، سبورت، الفئة الأولى'}
-                  dir="rtl"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-ink mb-1">
-                  {t('createRequest.codeSlug', 'Trim Code (Optional)')}
-                </label>
-                <Input
-                  value={quickTrimCode}
-                  onChange={(e) => setQuickTrimCode(e.target.value.toUpperCase())}
-                  placeholder={isArabic ? 'توليد تلقائي في حال تركه فارغاً' : 'Auto-generated if left empty'}
-                  className="font-mono uppercase text-xs"
-                />
-                <p className="text-[10px] text-ink-mute mt-1">
-                  {isArabic
-                    ? 'رمز تعريفي فريد. إذا ترك فارغاً سيتم إنشاؤه تلقائياً.'
-                    : 'Unique identifier code. If left blank, it will be automatically generated from the name.'}
-                </p>
-              </div>
-
-              <div className="flex justify-end gap-2 pt-3 border-t border-hairline">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setIsAddTrimModalOpen(false)}
-                >
-                  {t('common.cancel', 'Cancel')}
-                </Button>
-                <Button
-                  type="submit"
-                  size="sm"
-                  disabled={addTrimMutation.isPending}
-                >
-                  {addTrimMutation.isPending ? (
-                    <>
-                      <CircleNotch className="size-3.5 animate-spin me-1.5" />
-                      {t('createRequest.creating', 'Adding...')}
-                    </>
-                  ) : (
-                    t('createRequest.createAndSelect', 'Add & Select')
-                  )}
-                </Button>
-              </div>
-            </form>
-          </div>
         </div>
       )}
 
