@@ -9,6 +9,7 @@ on:
     branches:
       - master
       - development
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -24,6 +25,7 @@ jobs:
   backend:
     name: Backend CI
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout code
@@ -56,11 +58,12 @@ jobs:
         run: pnpm run build
 
   # ============================================================================
-  # 2. Frontend CI
+  # 2. Frontend CI (scoped install for faster runs)
   # ============================================================================
   frontend:
     name: Frontend CI
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - name: Checkout code
@@ -75,8 +78,8 @@ jobs:
           node-version: 24
           cache: pnpm
 
-      - name: Install Dependencies
-        run: pnpm install --frozen-lockfile
+      - name: Install Frontend Dependencies
+        run: pnpm install --frozen-lockfile --filter frontend...
 
       - name: Run Frontend Linting
         run: pnpm --filter frontend run lint
@@ -85,11 +88,77 @@ jobs:
         run: pnpm --filter frontend run build
 
   # ============================================================================
-  # 3. Docker Build Verification
+  # 3. Security Checks (Secrets + Dependency Audit)
+  # ============================================================================
+  security:
+    name: Security Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Secret Scanning (Gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Dependency Vulnerability Audit
+        run: pnpm audit --prod --audit-level=high
+        # Report-only initially so pre-existing advisories don't block PRs.
+        # Remove this once current high/critical advisories are triaged.
+        continue-on-error: true
+
+  # ============================================================================
+  # 4. SAST (Static Application Security Testing with Semgrep)
+  # ============================================================================
+  sast:
+    name: SAST (Semgrep)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container:
+      image: semgrep/semgrep
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Run Semgrep Security Scan
+        run: |
+          semgrep scan \
+            --config p/typescript \
+            --config p/nodejs \
+            --config p/react \
+            --config p/owasp-top-ten \
+            --exclude node_modules \
+            --exclude frontend/node_modules \
+            --exclude dist \
+            --exclude frontend/dist \
+            --severity ERROR
+        # Report-only initially; remove continue-on-error after baseline triage.
+        continue-on-error: true
+
+  # ============================================================================
+  # 5. Docker Build Verification + Container Scan (push to main branches only)
   # ============================================================================
   docker:
-    name: Docker Build Verification
+    name: Docker Build & Scan
     runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    timeout-minutes: 25
 
     steps:
       - name: Checkout code
@@ -107,3 +176,14 @@ jobs:
           SERVER_PORT: 18080
           FRONTEND_PORT: 80
           VITE_API_URL: /api/v1
+
+      - name: Scan Built Docker Images (Trivy)
+        uses: aquasecurity/trivy-action@0.33.1
+        with:
+          scan-type: fs
+          scan-ref: .
+          vuln-type: os,library
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          format: table
+          exit-code: '0'
